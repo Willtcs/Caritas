@@ -393,7 +393,8 @@
     <p id="toastMessage" class="text-[13.5px] font-medium leading-snug flex-1">操作已完成</p>
   </div>
 
-  <script>
+  <!-- 自動引入獨立 JS 檔案 -->
+<script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCHwbGTPm_C4C5ekBjIBmwKx7yXzZQC_rSeFQaGHrjvbrSTUhvQVDFedLPD3AEIfm31g/exec';
 
   const STORAGE_KEY = 'caritas_lok_yi_repair_records_v12';
@@ -517,7 +518,6 @@
     filters.label = label;
     currentPage = 1;
 
-    // 6. 右邊表單頂部標題不要括號及括號內文字
     const titleEl = document.getElementById('sheetViewTitle');
     if (titleEl) titleEl.textContent = '維修總表';
     const pillEl = document.getElementById('activeFilterPill');
@@ -670,7 +670,6 @@
   }
 
   function renderDesktopTableRows(tbody, pageItems) {
-    // 1. 待處理維修、已完成維修、日校區域、宿舍區域全部採用純文字顯示，不用下拉選單或輸入框
     const isReadOnlySubView = !(filters.area === 'ALL' && filters.status === 'ALL' && filters.buy === 'ALL');
 
     tbody.innerHTML = pageItems.map(function(rec) {
@@ -687,7 +686,7 @@
 
       const mediaCell = hasMediaFlag
         ? '<button type="button" onclick="openMediaPreview(\'' + rec.id + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#BDF2F6]/70 hover:bg-[#9BD2E4] text-[#415E91] border border-[#779EC8] text-[12px] font-bold cursor-pointer">' +
-            (thumbSrc ? '<img id="dthumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" class="w-6 h-6 rounded object-cover bg-white shrink-0" onerror="this.style.display=\'none\'" />' : '🖼️') +
+            (thumbSrc ? '<img id="dthumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" class="w-6 h-6 rounded object-cover bg-white shrink-0" onerror="this.outerHTML=\'<span>🖼️</span>\'" />' : '<span>🖼️</span>') +
             '<span>檢視</span></button>'
         : '<span class="text-[#779EC8] text-[12px]">—</span>';
 
@@ -697,7 +696,6 @@
       if (rec.support && !supportOptions.includes(rec.support)) supportOptions.unshift(rec.support);
       const dateValue = normalizeDateForInput(rec.completionDate);
 
-      // 純文字欄位 vs 全部總表可編輯欄位
       const buyCellHtml = isReadOnlySubView
         ? '<span class="text-[12.5px] font-medium text-[#415E91]">' + escapeHtml(rec.buy || '不需要購買') + '</span>'
         : '<select onchange="updateRecordField(\'' + rec.id + '\', \'buy\', this.value)" class="px-2 py-1 rounded-lg border border-[#9BD2E4] bg-white text-[12px]">' +
@@ -726,7 +724,6 @@
             '<option value="待處理" ' + (!isCompleted ? 'selected' : '') + '>待處理</option><option value="已完成" ' + (isCompleted ? 'selected' : '') + '>已完成</option>' +
           '</select>';
 
-      // 4. 快捷操作刪除「已結案」「完成」按鈕，只保留「刪除」按鈕
       return '<tr class="bg-white hover:bg-[#BDF2F6]/25 transition-colors">' +
         '<td class="py-2.5 px-3.5 border-r border-[#BDF2F6] text-[11.5px] text-[#5B81B2] font-mono whitespace-nowrap">' + escapeHtml(rec.timestamp) + '</td>' +
         '<td class="py-2.5 px-3 border-r border-[#BDF2F6] font-bold text-[#415E91] whitespace-nowrap">' + escapeHtml(rec.reporter) + '</td>' +
@@ -768,11 +765,11 @@
       const mediaBlock = hasMediaFlag
         ? '<button type="button" onclick="openMediaPreview(\'' + rec.id + '\')" class="w-full mt-2.5 p-2 rounded-xl bg-[#f0fbfc] active:bg-[#BDF2F6] border border-[#779EC8] text-[#415E91] flex items-center justify-between gap-2.5">' +
             '<div class="flex items-center gap-2.5 min-w-0 pointer-events-none">' +
-              (thumbSrc ? '<img id="card-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" class="w-11 h-11 rounded-lg object-cover border border-[#779EC8]/70 bg-white shrink-0" onerror="this.style.display=\'none\'" />' : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] flex items-center justify-center shrink-0">🖼️</div>') +
+              (thumbSrc ? '<img id="card-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" class="w-11 h-11 rounded-lg object-cover border border-[#779EC8]/70 bg-white shrink-0" onerror="this.outerHTML=\'<div class=\\\'w-11 h-11 rounded-lg bg-[#BDF2F6] flex items-center justify-center shrink-0 text-[18px]\\\'>🖼️</div>\'" />' : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] flex items-center justify-center shrink-0 text-[18px]">🖼️</div>') +
               '<div class="text-left min-w-0"><p class="text-[13px] font-bold truncate">檢視現場相片 / 影片</p><p class="text-[11px] text-[#5B81B2]">點擊直接開啟放大預覽</p></div>' +
             '</div><span class="px-2.5 py-1 rounded-lg bg-[#415E91] text-white text-[11.5px] font-bold shrink-0">開啟</span></button>'
         : '';
-
+        
       const buyOptions = ['待中央購買', '自行購買物料', '不需要購買'];
       if (rec.buy && !buyOptions.includes(rec.buy)) buyOptions.unshift(rec.buy);
       const supportOptions = ['不需要', '須外界支援', '已聯絡承辦商'];
@@ -835,6 +832,7 @@
   function extractGoogleDriveFileId(url) {
     if (!url) return '';
     const str = String(url).trim();
+    if (/\/folders\//i.test(str)) return '';
     const dMatch = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
     if (dMatch) return dMatch[1];
     const idMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -842,21 +840,18 @@
     return '';
   }
 
+  function isVideoDataUrl(dUrl) {
+    return String(dUrl || '').startsWith('data:video/');
+  }  
+
   function getRecordThumbnailUrl(rec) {
-    if (rec.mediaDataUrl && rec.mediaType !== 'video') return rec.mediaDataUrl;
+    if (rec.mediaDataUrl && !isVideoDataUrl(rec.mediaDataUrl) && rec.mediaType !== 'video') return rec.mediaDataUrl;
     const driveId = extractGoogleDriveFileId(rec.photoUrl || rec.photoUpload);
-    return driveId ? ('https://lh3.googleusercontent.com/d/' + driveId + '=s240') : '';
+    return driveId ? ('https://drive.google.com/thumbnail?id=' + driveId + '&sz=w240') : '';
   }
 
   const sessionMediaCache = {};
   const inflightMediaPromises = {};
-
-  function renderMediaDataUrlIntoContainer(content, dataUrl, mimeType) {
-    const isVideo = (mimeType && mimeType.startsWith('video/')) || String(dataUrl).startsWith('data:video/');
-    content.innerHTML = isVideo
-      ? '<video src="' + dataUrl + '" controls autoplay playsinline class="w-full max-h-[70vh] rounded-xl bg-black"></video>'
-      : '<img src="' + dataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl object-contain bg-white" />';
-  }
 
   function fetchDriveMediaViaGasProxy(driveId) {
     if (sessionMediaCache[driveId]) return Promise.resolve(sessionMediaCache[driveId]);
@@ -870,7 +865,10 @@
           resObj = (typeof raw === 'string') ? JSON.parse(raw) : raw;
         } else {
           const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-          const resp = await fetch(GAS_WEB_APP_URL + sep + 'action=get_image&fileId=' + encodeURIComponent(driveId), { method: 'GET', redirect: 'follow' });
+          const resp = await fetch(GAS_WEB_APP_URL + sep + 'action=get_image&fileId=' + encodeURIComponent(driveId), {
+            method: 'GET',
+            redirect: 'follow'
+          });
           resObj = await resp.json();
         }
         if (resObj && resObj.status === 'success' && resObj.dataUrl) {
@@ -906,10 +904,10 @@
         (function(rId, dId, delay) {
           setTimeout(function() {
             fetchDriveMediaViaGasProxy(dId).then(function(res) {
-              if (res && res.status === 'success' && res.dataUrl) {
+              if (res && res.status === 'success' && res.dataUrl && !isVideoDataUrl(res.dataUrl)) {
                 ['card-thumb-' + rId, 'dthumb-' + rId].forEach(function(elId) {
                   const img = document.getElementById(elId);
-                  if (img) { img.src = res.dataUrl; img.style.display = 'block'; }
+                  if (img) { img.src = res.dataUrl; img.style.display = 'inline-block'; }
                 });
               }
             }).catch(function() {});
@@ -919,44 +917,124 @@
     }
   }
 
+  function extractAllDriveUrls(rec) {
+    if (Array.isArray(rec.photoUrls) && rec.photoUrls.length > 0) return rec.photoUrls;
+    const raw = (rec.photoUrl || '') + ' , ' + (rec.photoUpload || '');
+    const matches = raw.match(/https?:\/\/[^\s"',<>]+/gi) || [];
+    return Array.from(new Set(matches));
+  }
+
   async function openMediaPreview(id) {
     const rec = records.find(function(r) { return r.id === id; });
     if (!rec) return;
-    document.getElementById('modalMediaTitle').textContent = rec.location + ' — 現場附件';
+
+    const urls = extractAllDriveUrls(rec);
+    const localList = Array.isArray(rec.mediaDataUrls) ? rec.mediaDataUrls : [];
+    const totalCount = Math.max(urls.length, localList.length);
+    document.getElementById('modalMediaTitle').textContent = rec.location + ' — 現場附件' + (totalCount > 1 ? '（共 ' + totalCount + ' 項）' : '');
     document.getElementById('modalMediaMeta').textContent = '呈報人：' + rec.reporter + ' ・ ' + rec.colD + ' ・ ' + rec.timestamp;
+
     const content = document.getElementById('modalMediaContent');
-    const rawUrl = (rec.photoUrl && rec.photoUrl.startsWith('http')) ? rec.photoUrl : (rec.photoUpload && rec.photoUpload.startsWith('http') ? rec.photoUpload : '');
-    const driveId = extractGoogleDriveFileId(rawUrl);
 
-    if (rec.mediaDataUrl) {
-      renderMediaDataUrlIntoContainer(content, rec.mediaDataUrl, rec.mediaType === 'video' ? 'video/mp4' : 'image/jpeg');
+    // 1. 若有本地快取預覽圖／影片
+    const canRenderLocal = localList.length > 0 && localList.every(function(u) { return !/^data:image\/hei[cf]/i.test(u); });
+    if (canRenderLocal) {
+      content.innerHTML = '<div class="w-full space-y-4 max-h-[72vh] overflow-y-auto px-1">' +
+        localList.map(function(dUrl, i) {
+          const isVid = isVideoDataUrl(dUrl);
+          const dIdForItem = extractGoogleDriveFileId(urls[i] || '');
+          const fallbackAttr = dIdForItem
+            ? ' onerror="this.outerHTML=\'<iframe src=\\\'https://drive.google.com/file/d/' + encodeURIComponent(dIdForItem) + '/preview\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"'
+            : '';
+          const tag = isVid
+            ? '<video src="' + dUrl + '" controls playsinline class="w-full max-h-[65vh] rounded-xl bg-black mx-auto"></video>'
+            : '<img src="' + dUrl + '" alt="現場相片" class="w-full max-h-[65vh] rounded-xl object-contain bg-white mx-auto"' + fallbackAttr + ' />';
+          return '<div class="space-y-1">' +
+            (localList.length > 1 ? '<p class="text-[12px] font-bold text-[#BDF2F6]">附件 ' + (i + 1) + ' / ' + localList.length + (isVid ? '（影片）' : '（相片）') + '</p>' : '') +
+            tag +
+          '</div>';
+        }).join('') +
+      '</div>';
       openModal('mediaModal');
       return;
     }
 
-    if (driveId) {
-      if (sessionMediaCache[driveId]) {
-        renderMediaDataUrlIntoContainer(content, sessionMediaCache[driveId].dataUrl, sessionMediaCache[driveId].mimeType);
-        openModal('mediaModal');
-        return;
-      }
-      content.innerHTML = '<div class="py-10 text-center text-white"><p class="text-[14px] font-bold text-[#BDF2F6]">正在快速載入現場相片...</p></div>';
+    if (rec.mediaDataUrl && urls.length <= 1 && !/^data:image\/hei[cf]/i.test(rec.mediaDataUrl)) {
+      const dIdSingle = extractGoogleDriveFileId(urls[0] || rec.photoUrl || rec.photoUpload);
+      const isVid = rec.mediaType === 'video' || isVideoDataUrl(rec.mediaDataUrl);
+      const fallbackIframe = dIdSingle
+        ? 'onerror="this.outerHTML=\'<iframe src=\\\'https://drive.google.com/file/d/' + encodeURIComponent(dIdSingle) + '/preview\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"'
+        : '';
+      content.innerHTML = isVid
+        ? '<video src="' + rec.mediaDataUrl + '" controls autoplay playsinline class="w-full max-h-[70vh] rounded-xl bg-black"></video>'
+        : '<img src="' + rec.mediaDataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" ' + fallbackIframe + ' />';
       openModal('mediaModal');
-      try {
-        const proxyRes = await fetchDriveMediaViaGasProxy(driveId);
-        if (proxyRes && proxyRes.status === 'success' && proxyRes.dataUrl) {
-          renderMediaDataUrlIntoContainer(content, proxyRes.dataUrl, proxyRes.mimeType);
-          return;
+      return;
+    }
+
+    // 2. 處理 Google Drive 單張或多張相片/影片
+    if (urls.length > 0) {
+      content.innerHTML =
+        '<div class="flex flex-col items-center justify-center py-10 px-4 text-center space-y-3 text-white">' +
+          '<div class="w-9 h-9 border-4 border-[#BDF2F6] border-t-transparent rounded-full animate-spin"></div>' +
+          '<p class="text-[14px] font-bold text-[#BDF2F6]">正在載入現場附件（共 ' + urls.length + ' 項）...</p>' +
+        '</div>';
+      openModal('mediaModal');
+
+      const itemHtmlList = await Promise.all(urls.map(async function(url, idx) {
+        const labelHtml = urls.length > 1 ? '<p class="text-[12px] font-bold text-[#BDF2F6] text-left mb-1">附件 ' + (idx + 1) + ' / ' + urls.length + '</p>' : '';
+
+        if (/\/folders\//i.test(url)) {
+          return '<div>' + labelHtml +
+            '<div class="bg-white rounded-xl p-6 text-center space-y-2">' +
+              '<p class="text-[14.5px] font-bold text-[#415E91]">試算表 G 欄連結為「資料夾」而非單一檔案</p>' +
+              '<p class="text-[12.5px] text-[#5B81B2]">請開啟該資料夾，複製裡面相片或影片的共用連結貼回試算表 G 欄。</p>' +
+            '</div>' +
+          '</div>';
         }
-      } catch (err) {}
-      content.innerHTML = '<iframe src="https://drive.google.com/file/d/' + escapeHtml(driveId) + '/preview" class="w-full h-[65vh] rounded-xl border-0 bg-white" allow="autoplay"></iframe>';
+
+        const dId = extractGoogleDriveFileId(url);
+        if (!dId) {
+          return '<div>' + labelHtml + '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-[#BDF2F6] text-[#415E91] font-bold">開啟附件連結 ↗</a></div>';
+        }
+
+        const safePreviewUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(dId) + '/preview';
+        const thumbUrl = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(dId) + '&sz=w1600';
+
+        try {
+          const proxyRes = await fetchDriveMediaViaGasProxy(dId);
+          if (proxyRes && proxyRes.status === 'success' && proxyRes.dataUrl && proxyRes.dataUrl.length > 100) {
+            const mime = String(proxyRes.mimeType || '').toLowerCase();
+            const isVideo = mime.startsWith('video/') || isVideoDataUrl(proxyRes.dataUrl);
+            if (isVideo) {
+              return '<div>' + labelHtml +
+                '<video src="' + proxyRes.dataUrl + '" controls playsinline class="w-full max-h-[68vh] rounded-xl bg-black mx-auto" ' +
+                'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"></video>' +
+              '</div>';
+            }
+            return '<div>' + labelHtml +
+              '<img src="' + proxyRes.dataUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
+              'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
+            '</div>';
+          }
+        } catch (err) {}
+
+        // 備援：先嘗試高畫質縮圖，失敗則直接顯示 Google Drive 內嵌預覽
+        return '<div>' + labelHtml +
+          '<img src="' + thumbUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
+          'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
+        '</div>';
+      }));
+
+      content.innerHTML = '<div class="w-full space-y-4 max-h-[74vh] overflow-y-auto px-1">' + itemHtmlList.join('') + '</div>';
       return;
     }
 
-    // 5. 「試算表已標記「有」現場附件」更改「此為舊版 Google 表單直接上傳，無內嵌預覽圖。」
-    content.innerHTML = rawUrl
-      ? '<img src="' + escapeHtml(rawUrl) + '" class="w-full max-h-[72vh] rounded-xl object-contain bg-white" />'
-      : '<div class="bg-white rounded-xl p-6 text-center"><p class="text-[14.5px] font-bold text-[#415E91]">此為舊版 Google 表單直接上傳，無內嵌預覽圖。</p></div>';
+    // 3. G 欄只有「有」字眼、完全沒有任何網址時
+    content.innerHTML =
+      '<div class="bg-white rounded-xl p-6 text-center max-w-sm w-full space-y-2">' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片。</p>' +
+      '</div>';
     openModal('mediaModal');
   }
 
@@ -1067,6 +1145,7 @@
       remark: sanitizeCellText(item.remark),
       status: sanitizeCellText(item.status) || (cDate ? '已完成' : '待處理'),
       photoUrl: pUrl,
+      photoUrls: Array.isArray(item.photoUrls) ? item.photoUrls : [],
       mediaDataUrl: item.mediaDataUrl || (cachedProxy ? cachedProxy.dataUrl : ''),
       mediaType: item.mediaType || (cachedProxy ? ((cachedProxy.mimeType && cachedProxy.mimeType.startsWith('video/')) ? 'video' : 'image') : 'image')
     };
@@ -1127,17 +1206,32 @@
 
   async function postToGas(payload) {
     if (isGasNativeAvailable()) {
-      const rawRes = await runGasServerFunction('apiHandleAction', JSON.stringify(payload), 12000);
+      const rawRes = await runGasServerFunction('apiHandleAction', JSON.stringify(payload), payload.photoBase64 ? 30000 : 12000);
       return (typeof rawRes === 'string') ? JSON.parse(rawRes) : rawRes;
     }
     const jsonStr = JSON.stringify(payload);
-    if (encodeURIComponent(jsonStr).length < 6000) {
-      const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-      const res = await fetch(GAS_WEB_APP_URL + sep + 'payload=' + encodeURIComponent(jsonStr) + '&t=' + Date.now(), { method: 'GET', redirect: 'follow' });
-      return await res.json();
+    const formBody = new URLSearchParams();
+    formBody.append('payload', jsonStr);
+
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: formBody.toString()
+      });
+      const data = await res.json();
+      return data;
+    } catch (err) {
+      await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: formBody.toString()
+      });
+      await new Promise(r => setTimeout(r, 2000));
+      return { status: 'success', fallback: true };
     }
-    const res = await fetch(GAS_WEB_APP_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: jsonStr });
-    return await res.json();
   }
 
   async function updateRecordField(id, field, value) {
@@ -1222,6 +1316,33 @@
     if (str === null || str === undefined) return '';
     return String(str).replace(/[&<>"']/g, function(m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
   }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+
+    const modalIds = ['mediaModal', 'deleteConfirmModal', 'pinSettingsModal'];
+    for (let i = 0; i < modalIds.length; i++) {
+      const modal = document.getElementById(modalIds[i]);
+      if (modal && !modal.classList.contains('hidden')) {
+        closeModal(modalIds[i]);
+        return;
+      }
+    }
+
+    const filterDrawer = document.getElementById('filterDrawerBackdrop');
+    if (filterDrawer && !filterDrawer.classList.contains('hidden')) {
+      closeFilterDrawer();
+      return;
+    }
+
+    if (filters.keyword) {
+      clearSearchInput();
+      return;
+    }
+    if (filters.area !== 'ALL' || filters.status !== 'ALL' || filters.buy !== 'ALL') {
+      applyFilter('ALL', 'ALL', 'ALL', '全部紀錄');
+    }
+  });
 </script>
 </body>
 </html>
