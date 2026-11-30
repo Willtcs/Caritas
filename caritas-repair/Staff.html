@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -62,8 +63,14 @@
       border-color: #5B81B2;
       box-shadow: 0 0 0 3px rgba(155, 210, 228, 0.45);
     }
-    svg { flex-shrink: 0; }
-    /* 2. 強制鎖定左側選單「填寫維修呈報」永遠靠左對齊且圖示與文字維持 gap-3 (0.75rem) 間距 */
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    svg.w-3\.5 { width: 0.875rem !important; height: 0.875rem !important; }
+    svg.w-4 { width: 1rem !important; height: 1rem !important; }
+    svg.w-5 { width: 1.25rem !important; height: 1.25rem !important; }
     #snav-form {
       display: flex !important;
       align-items: center !important;
@@ -79,7 +86,9 @@
   <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-[#415E91] text-white border-r border-[#5B81B2] z-30 shadow-md">
     <div class="p-5 border-b border-[#5B81B2]/70 flex items-center gap-3">
       <div class="w-11 h-11 rounded-xl bg-white border border-[#9BD2E4]/60 overflow-hidden flex items-center justify-center shadow-sm shrink-0">
-        <img src="https://lh3.googleusercontent.com/d/1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E=s256" alt="校徽" class="w-full h-full object-cover" />
+        <img src="https://lh3.googleusercontent.com/d/1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E=s256"
+             onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E&sz=w256';"
+             alt="校徽" class="w-full h-full object-cover" />
       </div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
@@ -94,13 +103,13 @@
       <p class="px-3.5 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9BD2E4]">選單</p>
 
       <button type="button" id="snav-form" onclick="switchTab('form')" class="w-full flex items-center justify-start text-left gap-3 px-3.5 py-3 rounded-xl text-[14px] font-bold bg-[#BDF2F6] text-[#415E91] shadow-sm transition-all cursor-pointer">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+        <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
         <span class="pointer-events-none">填寫維修呈報</span>
       </button>
 
       <button type="button" id="snav-pending" onclick="switchTab('pending')" class="w-full flex items-center justify-between text-left px-3.5 py-3 rounded-xl text-[14px] font-semibold text-[#BDF2F6] hover:bg-[#5B81B2]/60 transition-all cursor-pointer">
         <span class="flex items-center gap-3 pointer-events-none">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span>待處理維修進度</span>
         </span>
         <span id="snavPendingBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-[#1e293b] pointer-events-none">0</span>
@@ -114,7 +123,7 @@
           <span class="truncate">雲端試算表即時連線</span>
         </div>
         <button type="button" onclick="fetchRecordsFromGas(true, false)" title="立即同步雲端" aria-label="立即同步雲端" class="p-1.5 rounded-lg text-[#415E91] bg-[#BDF2F6] hover:bg-[#9BD2E4] active:scale-95 transition-all cursor-pointer shrink-0">
-          <svg id="desktopRefreshIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 pointer-events-none"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          <svg id="desktopRefreshIcon" width="14" height="14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 pointer-events-none"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
         </button>
       </div>
     </div>
@@ -124,7 +133,9 @@
   <header class="md:hidden sticky top-0 z-30 bg-[#415E91] text-white border-b border-[#5B81B2] px-3.5 py-2.5 flex items-center justify-between shadow-sm">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-white border border-[#9BD2E4]/50 overflow-hidden flex items-center justify-center shadow-sm shrink-0">
-        <img src="https://lh3.googleusercontent.com/d/1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E=s256" alt="校徽" class="w-full h-full object-cover" />
+        <img src="https://lh3.googleusercontent.com/d/1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E=s256"
+             onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1SjJS7Y3Gq0paTjQMf9qVQoQiJLiLvn3E&sz=w256';"
+             alt="校徽" class="w-full h-full object-cover" />
       </div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
@@ -136,7 +147,7 @@
     </div>
 
     <button type="button" onclick="fetchRecordsFromGas(true, false)" title="同步雲端" aria-label="同步雲端" class="inline-flex items-center justify-center p-2.5 rounded-xl text-[#415E91] bg-[#BDF2F6] active:bg-[#9BD2E4] border border-[#9BD2E4] shadow-card transition-colors shrink-0 cursor-pointer">
-      <svg id="refreshBtnIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      <svg id="refreshBtnIcon" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
     </button>
   </header>
 
@@ -151,20 +162,20 @@
         </div>
       </div>
 
-      <!-- 3. 膠囊外框提示區（與「目前待處理：X 筆」同風格） -->
+      <!-- 膠囊外框提示區 -->
       <div class="flex items-center gap-2.5 shrink-0">
         <span id="desktopCompletedHintPill" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[12px] font-bold bg-[#f0fbfc] text-[#415E91] border border-[#9BD2E4]">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#5B81B2] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>如沒有顯示相關資料，表示已完成維修</span>
+          <svg width="14" height="14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#5B81B2] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>如沒有相關資料，表示已完成維修</span>
         </span>
 
-        <span class="inline-flex items-center px-3.5 py-1 rounded-full text-[12px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+        <button type="button" onclick="switchTab('pending')" class="inline-flex items-center px-3.5 py-1 rounded-full text-[12px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors cursor-pointer">
           目前待處理：<span id="desktopBadgePending" class="mx-0.5">0</span> 筆
-        </span>
+        </button>
       </div>
     </div>
 
-    <!-- 隱藏的計數接收節點，供 Staff_JS 寫入並自動同步至 snavPendingBadge 與 desktopBadgePending -->
+    <!-- 隱藏的計數接收節點 -->
     <span id="badge-pending" class="hidden">0</span>
 
     <main id="mainWorkContainer" class="flex-1 w-full max-w-xl md:max-w-5xl mx-auto px-3.5 md:px-8 pt-3.5 md:pt-6 space-y-4 transition-all">
@@ -196,23 +207,23 @@
             </label>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label class="cursor-pointer">
-                <input type="radio" name="repairType" value="水電 (例：漏水、馬桶、燈具插座、冷氣)" class="peer sr-only" required />
+                <input type="radio" name="repairType" value="水電 ( 燈、水龍頭、冷氣、插座等 )" class="peer sr-only" checked required />
                 <div class="p-3.5 rounded-xl border-2 border-[#9BD2E4] bg-[#BDF2F6]/35 peer-checked:border-[#415E91] peer-checked:bg-[#415E91] transition-all flex items-center gap-3 [&_.type-title]:text-[#415E91] peer-checked:[&_.type-title]:text-white [&_.type-desc]:text-[#5B81B2] peer-checked:[&_.type-desc]:text-[#BDF2F6] [&_.type-icon]:bg-[#9BD2E4]/60 [&_.type-icon]:text-[#415E91] peer-checked:[&_.type-icon]:bg-[#5B81B2] peer-checked:[&_.type-icon]:text-white">
                   <div class="type-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[18px]">⚡</div>
                   <div>
-                    <p class="type-title text-[14.5px] font-bold">水電 (漏水、馬桶、燈具、冷氣)</p>
-                    <p class="type-desc text-[12px] mt-0.5">供水排水、衛浴潔具、照明電力及空調系統</p>
+                    <p class="type-title text-[14.5px] font-bold">水電維修</p>
+                    <p class="type-desc text-[12px] mt-0.5">燈、水龍頭、冷氣、插座等</p>
                   </div>
                 </div>
               </label>
 
               <label class="cursor-pointer">
-                <input type="radio" name="repairType" value="其他" class="peer sr-only" />
+                <input type="radio" name="repairType" value="其他 ( 門、牆、家私、工具等 )" class="peer sr-only" />
                 <div class="p-3.5 rounded-xl border-2 border-[#779EC8]/70 bg-[#f0fbfc] peer-checked:border-[#415E91] peer-checked:bg-[#5B81B2] transition-all flex items-center gap-3 [&_.type-title]:text-[#415E91] peer-checked:[&_.type-title]:text-white [&_.type-desc]:text-[#5B81B2] peer-checked:[&_.type-desc]:text-[#f0fbfc] [&_.type-icon]:bg-[#BDF2F6] [&_.type-icon]:text-[#5B81B2] peer-checked:[&_.type-icon]:bg-[#415E91] peer-checked:[&_.type-icon]:text-white">
                   <div class="type-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[18px]">🔨</div>
                   <div>
-                    <p class="type-title text-[14.5px] font-bold">其他設施維修</p>
-                    <p class="type-desc text-[12px] mt-0.5">門窗鎖具、課室或宿舍傢俬、牆身及一般設施</p>
+                    <p class="type-title text-[14.5px] font-bold">其他維修</p>
+                    <p class="type-desc text-[12px] mt-0.5">門窗鎖具、牆、家私及一般設施等</p>
                   </div>
                 </div>
               </label>
@@ -251,7 +262,7 @@
                 <select id="locationDetail" name="locationDetail" required class="saas-input w-full px-3.5 py-3 pr-10 rounded-xl border border-[#779EC8] bg-white text-[#415E91] appearance-none cursor-pointer">
                   <option value="">請選擇須維修項目位置</option>
                 </select>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-[#779EC8] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"><path d="m6 9 6 6 6-6"/></svg>
+                <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-[#779EC8] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"><path d="m6 9 6 6 6-6"/></svg>
               </div>
               <p id="err-locationDetail" class="hidden text-[12.5px] text-rose-600 mt-2">⚠️ 請選擇須維修項目位置 (房號 / 地點)</p>
             </div>
@@ -267,33 +278,39 @@
               <p id="err-issueDescription" class="hidden text-[12.5px] text-rose-600 mt-2">⚠️ 請填寫須維修項目具體資料</p>
             </div>
 
-            <!-- 6. 須維修項目相片 -->
+            <!-- 6. 須維修項目相片或影片（支援最多 4 張相片及 1 條影片，自動轉為 JPG / MP4） -->
             <div class="bg-white rounded-2xl p-4 md:p-5 border border-[#9BD2E4] shadow-card flex flex-col justify-between">
               <label class="block text-[14.5px] font-bold text-[#415E91] mb-2">
-                須維修項目相片（自動壓縮）：
+                須維修項目相片或影片 <span class="text-[12px] font-normal text-[#5B81B2]">（最多 4 張相片及 1 條影片）：</span>
               </label>
 
               <div id="dropZone" class="flex-1 flex flex-col justify-center border-2 border-dashed border-[#779EC8] bg-[#f0fbfc] hover:bg-[#BDF2F6]/35 active:bg-[#BDF2F6]/50 rounded-2xl p-5 text-center cursor-pointer transition-all">
-                <input type="file" id="mediaInput" accept="image/*" class="hidden" />
+                <input type="file" id="mediaInput" accept="image/*,video/*" multiple class="hidden" />
 
                 <div id="dropZonePlaceholder" class="space-y-1.5">
                   <div class="w-11 h-11 rounded-xl bg-white border border-[#9BD2E4] shadow-card mx-auto flex items-center justify-center text-[#5B81B2]">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                   </div>
-                  <p class="text-[14px] font-bold text-[#415E91]">點擊選擇「拍照」或「從手機相簿匯入」</p>
-                  <p class="text-[12px] text-[#779EC8]">電腦版亦可直接拖放相片至此，系統將自動壓縮</p>
+                  <p class="text-[14px] font-bold text-[#415E91]">點擊選取相片 / 影片或拖放至此</p>
                 </div>
 
-                <div id="mediaPreviewBox" class="hidden flex items-center justify-between gap-3 text-left bg-white p-3 rounded-xl border border-[#9BD2E4] shadow-card">
-                  <div class="flex items-center gap-3 overflow-hidden">
-                    <div id="mediaThumbContainer" class="w-14 h-14 rounded-lg bg-[#BDF2F6]/60 overflow-hidden flex items-center justify-center shrink-0 border border-[#9BD2E4]"></div>
+                <!-- 多張相片與影片格狀預覽區 -->
+                <div id="mediaPreviewBox" class="hidden space-y-2.5 text-left bg-white p-3 rounded-xl border border-[#9BD2E4] shadow-card">
+                  <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#9BD2E4]/60">
                     <div class="min-w-0">
-                      <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-1">✓ 已壓縮並附加相片</span>
-                      <p id="mediaFileName" class="text-[13px] font-semibold text-[#415E91] truncate">photo.jpg</p>
-                      <p id="mediaFileSize" class="text-[11.5px] text-[#779EC8]">0 KB</p>
+                      <p id="mediaFileName" class="text-[13px] font-bold text-[#415E91] truncate">已選取檔案</p>
+                      <p id="mediaFileSize" class="text-[11px] text-[#5B81B2]">—</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="triggerAddMoreMedia(event)" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-[#415E91] bg-[#BDF2F6] hover:bg-[#9BD2E4] cursor-pointer">
+                        + 繼續新增
+                      </button>
+                      <button type="button" onclick="clearUploadedMedia(event)" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">
+                        全部清除
+                      </button>
                     </div>
                   </div>
-                  <button type="button" onclick="clearUploadedMedia(event)" class="px-3 py-2 rounded-xl text-[12.5px] font-bold text-rose-600 bg-rose-50 active:bg-rose-100 border border-rose-200 shrink-0 cursor-pointer">移除</button>
+                  <div id="mediaGridPreview" class="grid grid-cols-3 gap-2"></div>
                 </div>
               </div>
             </div>
@@ -325,7 +342,7 @@
             </button>
 
             <button type="submit" id="submitFormBtn" class="flex-[2] md:flex-none md:px-10 py-3.5 rounded-2xl text-[15px] font-bold text-white bg-[#5B81B2] hover:bg-[#415E91] active:bg-[#415E91] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               <span class="pointer-events-none">提交維修呈報</span>
             </button>
           </div>
@@ -337,8 +354,8 @@
         <!-- 手機版膠囊提示列 -->
         <div class="md:hidden flex justify-start">
           <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-bold bg-white text-[#415E91] border border-[#9BD2E4] shadow-card">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#5B81B2] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span>如沒有顯示相關資料，表示已完成維修</span>
+            <svg width="14" height="14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-[#5B81B2] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>如沒有相關資料，表示已完成維修</span>
           </span>
         </div>
 
@@ -364,7 +381,7 @@
                   <th class="py-3.5 px-4">須維修項目具體資料</th>
                   <th class="py-3.5 px-3 whitespace-nowrap">呈報人</th>
                   <th class="py-3.5 px-3 whitespace-nowrap">材料 / 跟進備註</th>
-                  <th class="py-3.5 px-3 whitespace-nowrap text-center">現場相片</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap text-center">現場附件</th>
                   <th class="py-3.5 px-4 whitespace-nowrap text-center">狀態</th>
                 </tr>
               </thead>
@@ -396,14 +413,14 @@
     <div class="max-w-xl mx-auto flex items-stretch justify-around h-[68px] px-2">
       <button type="button" id="bnav-form" onclick="switchTab('form')" class="flex-1 h-full flex flex-col items-center justify-center gap-1 text-[#415E91] font-bold transition-colors cursor-pointer select-none">
         <div class="bnav-pill px-5 py-1 rounded-full bg-[#BDF2F6] text-[#415E91] transition-colors pointer-events-none">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+          <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
         </div>
         <span class="text-[12.5px] leading-none pointer-events-none">填寫呈報</span>
       </button>
 
       <button type="button" id="bnav-pending" onclick="switchTab('pending')" class="flex-1 h-full flex flex-col items-center justify-center gap-1 text-[#5B81B2] font-semibold transition-colors cursor-pointer select-none">
         <div class="bnav-pill px-5 py-1 rounded-full transition-colors relative pointer-events-none">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span id="bnavPendingBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
         <span class="text-[12.5px] leading-none pointer-events-none">待處理維修</span>
@@ -411,12 +428,12 @@
     </div>
   </nav>
 
-  <!-- 彈窗：相片預覽 Modal -->
+  <!-- 彈窗：相片與影片預覽 Modal -->
   <div id="mediaModal" onclick="if(event.target===this) closeModal('mediaModal')" class="hidden fixed inset-0 z-50 bg-[#1e293b]/85 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl shadow-modal max-w-2xl w-full overflow-hidden border border-[#9BD2E4]">
       <div class="px-4 py-3 border-b border-[#9BD2E4] flex items-center justify-between bg-[#f0fbfc]">
         <div class="min-w-0 pr-2">
-          <h3 id="modalMediaTitle" class="text-[15px] font-bold text-[#415E91] truncate">現場相片檢視</h3>
+          <h3 id="modalMediaTitle" class="text-[15px] font-bold text-[#415E91] truncate">現場附件檢視</h3>
           <p id="modalMediaMeta" class="text-[11.5px] text-[#5B81B2] truncate">位置與呈報人資訊</p>
         </div>
         <button type="button" onclick="closeModal('mediaModal')" class="w-9 h-9 rounded-xl bg-white border border-[#9BD2E4] flex items-center justify-center text-[#415E91] shrink-0 cursor-pointer font-bold">✕</button>
@@ -455,75 +472,7 @@
     <p id="toastMessage" class="text-[13.5px] font-medium leading-snug flex-1">操作已完成</p>
   </div>
 
-  <!-- 1 & 2 & 3 同步修正腳本：自動同步待處理筆數、保持選單對齊、控制頂部膠囊提示顯示 -->
-  <script>
-    (function syncUiState() {
-      function syncPendingCount() {
-        const badgePending = document.getElementById('badge-pending');
-        const bnavBadge = document.getElementById('bnavPendingBadge');
-        const snavBadge = document.getElementById('snavPendingBadge');
-        const desktopBadge = document.getElementById('desktopBadgePending');
-        const count = (badgePending && badgePending.textContent.trim() !== '0')
-          ? badgePending.textContent.trim()
-          : (bnavBadge ? bnavBadge.textContent.trim() : '0');
-        if (snavBadge && snavBadge.textContent !== count) snavBadge.textContent = count;
-        if (desktopBadge && desktopBadge.textContent !== count) desktopBadge.textContent = count;
-      }
-
-      function applyViewLayout(tab) {
-        const container = document.getElementById('mainWorkContainer');
-        const topTitle = document.getElementById('desktopTopTitle');
-        const topDesc = document.getElementById('desktopTopDesc');
-        const hintPill = document.getElementById('desktopCompletedHintPill');
-        const snavForm = document.getElementById('snav-form');
-
-        if (snavForm) {
-          snavForm.classList.remove('justify-between');
-          snavForm.classList.add('justify-start', 'text-left');
-        }
-
-        if (tab === 'pending') {
-          if (container) {
-            container.classList.remove('md:max-w-5xl');
-            container.classList.add('md:max-w-full');
-          }
-          if (topTitle) topTitle.textContent = '待處理維修進度總覽';
-          if (topDesc) topDesc.classList.add('hidden');
-          if (hintPill) hintPill.classList.remove('hidden');
-        } else {
-          if (container) {
-            container.classList.remove('md:max-w-full');
-            container.classList.add('md:max-w-5xl');
-          }
-          if (topTitle) topTitle.textContent = '填寫維修呈報';
-          if (topDesc) {
-            topDesc.classList.remove('hidden');
-            topDesc.innerHTML = '<span>標示 <span class="text-rose-600 font-bold">*</span> 為必填欄位</span>';
-          }
-          if (hintPill) hintPill.classList.add('hidden');
-        }
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        const observer = new MutationObserver(syncPendingCount);
-        ['badge-pending', 'bnavPendingBadge'].forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) observer.observe(el, { childList: true, characterData: true, subtree: true });
-        });
-        syncPendingCount();
-
-        if (typeof window.switchTab === 'function') {
-          const baseFn = window.switchTab;
-          window.switchTab = function (tab) {
-            baseFn(tab);
-            applyViewLayout(tab);
-          };
-        }
-      });
-    })();
-  </script>
-
-  <script>
+<script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCHwbGTPm_C4C5ekBjIBmwKx7yXzZQC_rSeFQaGHrjvbrSTUhvQVDFedLPD3AEIfm31g/exec';
 
   const STORAGE_KEY = 'caritas_lok_yi_repair_records_v12';
@@ -532,11 +481,16 @@
   const WEB_MEDIA_MAP_KEY = 'caritas_lok_yi_web_media_v9';
   const PAGE_SIZE = 12;
 
+  const MAX_PHOTOS = 4;
+  const MAX_VIDEOS = 1;
+  const MAX_VIDEO_BYTES = 18 * 1024 * 1024; // 單個影片上限 18MB，避免超過 GAS 單次請求大小限制
+
   const DEFAULT_LOCATIONS = [
     '011 明見班 / 廁所', '013 明智班 / 廁所', '014 明恕課室', '021 明毅班 / 廁所',
     '023 明考班 / 廁所', '024 明柔A班 / 廁所', '030 廚房', '031 看更房',
     'A003 校長室', 'A004 女廁', 'A007 會議室', 'A008 明達班', 'A009 殘廁',
     'A012 明恕班 / A013 廁所', 'A014 明耐班 / 廁所', 'A101 TA房',
+
     'N006 愛地球餐廳 / 洗碗區', 'N007 教員室', 'N008 教員休息室',
     'N011 / 士多房', 'N013 - N015 ST 語言室', 'N017 課室 / 廁所',
     'N018 明柔B班 / 廁所', 'N019 明容班 / 廁所', 'N020 明敏班 / 廁所',
@@ -552,7 +506,7 @@
   let records = [];
   let locationOptions = [...DEFAULT_LOCATIONS];
   let locationsByArea = { '日校': [], '宿舍': [] };
-  let uploadedMedia = null;
+  let uploadedMediaList = []; // 元素格式: { dataUrl, name, mimeType, kind: 'image' | 'video', byteSize }
   let currentPage = 1;
   let isFetchingFromGas = false;
   let pendingSubmitDraft = null;
@@ -581,16 +535,16 @@
     });
 
     // 每 5 秒觸發一次全樣式即時備份檢查（「水電及其他 2627 - 備份」）
-      setInterval(function() {
-        if (document.visibilityState === 'visible') {
-          if (isGasNativeAvailable()) {
-            runGasServerFunction('apiEnsureStyledBackup', false, 8000).catch(function() {});
-          } else if (GAS_WEB_APP_URL) {
-            const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-            fetch(GAS_WEB_APP_URL + sep + 'action=backup_tick&t=' + Date.now(), { method: 'GET', redirect: 'follow' }).catch(function() {});
-          }
+    setInterval(function() {
+      if (document.visibilityState === 'visible') {
+        if (isGasNativeAvailable()) {
+          runGasServerFunction('apiEnsureStyledBackup', false, 8000).catch(function() {});
+        } else if (GAS_WEB_APP_URL) {
+          const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+          fetch(GAS_WEB_APP_URL + sep + 'action=backup_tick&t=' + Date.now(), { method: 'GET', redirect: 'follow' }).catch(function() {});
         }
-      }, 5000);
+      }
+    }, 5000);
   });
 
   function applyUrlPrefill() {
@@ -628,7 +582,7 @@
     } catch (e) {}
   }
 
-  // 同時控制電腦版左側側邊欄與手機版底部導覽列切換
+  // 同時控制電腦版左側側邊欄、頂部膠囊提示列與手機版底部導覽列切換
   function switchTab(tab) {
     const formView = document.getElementById('view-form');
     const pendingView = document.getElementById('view-pending');
@@ -652,27 +606,43 @@
       // 2. 電腦版側邊欄選單樣式
       const sBtn = document.getElementById('snav-' + k);
       if (sBtn) {
+        const alignClass = (k === 'form') ? 'justify-start text-left gap-3' : 'justify-between text-left';
         if (k === tab) {
-          sBtn.className = 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-[14px] font-bold bg-[#BDF2F6] text-[#415E91] shadow-sm transition-all cursor-pointer';
+          sBtn.className = 'w-full flex items-center ' + alignClass + ' px-3.5 py-3 rounded-xl text-[14px] font-bold bg-[#BDF2F6] text-[#415E91] shadow-sm transition-all cursor-pointer';
         } else {
-          sBtn.className = 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-[14px] font-semibold text-[#BDF2F6] hover:bg-[#5B81B2]/60 transition-all cursor-pointer';
+          sBtn.className = 'w-full flex items-center ' + alignClass + ' px-3.5 py-3 rounded-xl text-[14px] font-semibold text-[#BDF2F6] hover:bg-[#5B81B2]/60 transition-all cursor-pointer';
         }
       }
     });
 
+    const container = document.getElementById('mainWorkContainer');
     const topTitle = document.getElementById('desktopTopTitle');
     const topDesc = document.getElementById('desktopTopDesc');
+    const hintPill = document.getElementById('desktopCompletedHintPill');
 
     if (tab === 'form') {
       formView.classList.remove('hidden');
       pendingView.classList.add('hidden');
+      if (container) {
+        container.classList.remove('md:max-w-full');
+        container.classList.add('md:max-w-5xl');
+      }
       if (topTitle) topTitle.textContent = '填寫維修呈報';
-      if (topDesc) topDesc.textContent = '教職員校內設施損壞呈報工作台（標示 * 為必填欄位）';
+      if (topDesc) {
+        topDesc.classList.remove('hidden');
+        topDesc.innerHTML = '<span>標示 <span class="text-rose-600 font-bold">*</span> 為必填欄位</span>';
+      }
+      if (hintPill) hintPill.classList.add('hidden');
     } else {
       formView.classList.add('hidden');
       pendingView.classList.remove('hidden');
+      if (container) {
+        container.classList.remove('md:max-w-5xl');
+        container.classList.add('md:max-w-full');
+      }
       if (topTitle) topTitle.textContent = '待處理維修進度總覽';
-      if (topDesc) topDesc.textContent = '即時檢視校內尚未完成維修的呈報項目';
+      if (topDesc) topDesc.classList.add('hidden');
+      if (hintPill) hintPill.classList.remove('hidden');
       currentPage = 1;
       renderPendingViews();
       fetchRecordsFromGas(false, false);
@@ -744,7 +714,7 @@
 
       const rawMediaText = String(rec.photoUpload || '').trim();
       const isEmptyMediaText = !rawMediaText || ['無', '沒有', '否', '-', '—', 'N/A'].includes(rawMediaText);
-      const hasMediaFlag = !isEmptyMediaText || Boolean(rec.photoUrl || rec.mediaDataUrl);
+      const hasMediaFlag = !isEmptyMediaText || Boolean(rec.photoUrl || rec.mediaDataUrl || (Array.isArray(rec.mediaDataUrls) && rec.mediaDataUrls.length > 0));
       const thumbSrc = getRecordThumbnailUrl(rec);
 
       let mediaBlock = '';
@@ -754,9 +724,9 @@
             '<div class="flex items-center gap-2.5 min-w-0 pointer-events-none">' +
               (thumbSrc
                 ? '<img id="card-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" alt="縮圖" class="w-11 h-11 rounded-lg object-cover border border-[#779EC8]/70 bg-white shrink-0" onerror="this.style.display=\'none\'" />'
-                : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] text-[#415E91] flex items-center justify-center shrink-0 font-bold">📷</div>') +
+                : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] text-[#415E91] flex items-center justify-center shrink-0 font-bold">🎬</div>') +
               '<div class="text-left min-w-0">' +
-                '<p class="text-[13px] font-bold text-[#415E91] truncate">檢視現場相片</p>' +
+                '<p class="text-[13px] font-bold text-[#415E91] truncate">檢視現場相片 / 影片</p>' +
                 '<p class="text-[11px] text-[#5B81B2]">點擊直接開啟放大預覽</p>' +
               '</div>' +
             '</div>' +
@@ -786,7 +756,7 @@
       '</article>';
     }).join('');
 
-    // 2. 渲染電腦版執行人同款資料表格
+    // 2. 渲染電腦版資料表格
     if (desktopTbody) {
       desktopTbody.innerHTML = pageItems.map(rec => {
         const isPlumbing = String(rec.type || '').startsWith('水電');
@@ -800,7 +770,7 @@
 
         const rawMediaText = String(rec.photoUpload || '').trim();
         const isEmptyMediaText = !rawMediaText || ['無', '沒有', '否', '-', '—', 'N/A'].includes(rawMediaText);
-        const hasMediaFlag = !isEmptyMediaText || Boolean(rec.photoUrl || rec.mediaDataUrl);
+        const hasMediaFlag = !isEmptyMediaText || Boolean(rec.photoUrl || rec.mediaDataUrl || (Array.isArray(rec.mediaDataUrls) && rec.mediaDataUrls.length > 0));
         const thumbSrc = getRecordThumbnailUrl(rec);
 
         const mediaCell = hasMediaFlag
@@ -830,13 +800,15 @@
 
     preloadVisiblePendingMedia();
   }
-
+</script>
+<script>
   // =========================================================================
-  // 安全通道相片讀取 + 背景預載
+  // 安全通道相片 / 影片讀取 + 背景預載
   // =========================================================================
   function extractGoogleDriveFileId(url) {
     if (!url) return '';
     const str = String(url).trim();
+    if (/\/folders\//i.test(str)) return '';
     const dMatch = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
     if (dMatch) return dMatch[1];
     const idMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -844,8 +816,12 @@
     return '';
   }
 
+  function isVideoDataUrl(dUrl) {
+    return String(dUrl || '').startsWith('data:video/');
+  }
+
   function getRecordThumbnailUrl(rec) {
-    if (rec.mediaDataUrl) return rec.mediaDataUrl;
+    if (rec.mediaDataUrl && !isVideoDataUrl(rec.mediaDataUrl) && rec.mediaType !== 'video') return rec.mediaDataUrl;
     const driveId = extractGoogleDriveFileId(rec.photoUrl || rec.photoUpload);
     return driveId ? ('https://drive.google.com/thumbnail?id=' + driveId + '&sz=w240') : '';
   }
@@ -862,13 +838,19 @@
           resObj = (typeof raw === 'string') ? JSON.parse(raw) : raw;
         } else {
           const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-          const resp = await fetch(GAS_WEB_APP_URL + sep + 'action=get_image&fileId=' + encodeURIComponent(driveId));
+          const resp = await fetch(GAS_WEB_APP_URL + sep + 'action=get_image&fileId=' + encodeURIComponent(driveId), {
+            method: 'GET',
+            redirect: 'follow'
+          });
           resObj = await resp.json();
         }
         if (resObj && resObj.status === 'success' && resObj.dataUrl) {
           sessionMediaCache[driveId] = resObj;
           const matchedRec = records.find(r => extractGoogleDriveFileId(r.photoUrl || r.photoUpload) === driveId);
-          if (matchedRec) matchedRec.mediaDataUrl = resObj.dataUrl;
+          if (matchedRec) {
+            matchedRec.mediaDataUrl = resObj.dataUrl;
+            matchedRec.mediaType = (resObj.mimeType && resObj.mimeType.startsWith('video/')) ? 'video' : 'image';
+          }
         }
         return resObj;
       } finally {
@@ -895,7 +877,7 @@
         preloadCount++;
         setTimeout(() => {
           fetchDriveMediaViaGasProxy(driveId).then(res => {
-            if (res && res.status === 'success' && res.dataUrl) {
+            if (res && res.status === 'success' && res.dataUrl && !isVideoDataUrl(res.dataUrl)) {
               ['card-thumb-', 'tbl-thumb-'].forEach(prefix => {
                 const thumbImg = document.getElementById(prefix + rec.id);
                 if (thumbImg) {
@@ -910,52 +892,134 @@
     }
   }
 
-  async function openMediaPreview(id) {
-    const rec = records.find(r => r.id === id);
+  function extractAllDriveUrls(rec) {
+    if (Array.isArray(rec.photoUrls) && rec.photoUrls.length > 0) return rec.photoUrls;
+    const raw = (rec.photoUrl || '') + ' , ' + (rec.photoUpload || '');
+    const matches = raw.match(/https?:\/\/[^\s"',<>]+/gi) || [];
+    return Array.from(new Set(matches));
+  }
+
+async function openMediaPreview(id) {
+    const rec = records.find(function(r) { return r.id === id; });
     if (!rec) return;
 
-    document.getElementById('modalMediaTitle').textContent = rec.location + ' — 現場相片';
+    const urls = extractAllDriveUrls(rec);
+    const localList = Array.isArray(rec.mediaDataUrls) ? rec.mediaDataUrls : [];
+    const totalCount = Math.max(urls.length, localList.length);
+    document.getElementById('modalMediaTitle').textContent = rec.location + ' — 現場附件' + (totalCount > 1 ? '（共 ' + totalCount + ' 項）' : '');
     document.getElementById('modalMediaMeta').textContent = '呈報人：' + rec.reporter + ' ・ ' + rec.colD + ' ・ ' + rec.timestamp;
 
     const content = document.getElementById('modalMediaContent');
-    const rawUrl = (rec.photoUrl && rec.photoUrl.startsWith('http')) ? rec.photoUrl : (rec.photoUpload && rec.photoUpload.startsWith('http') ? rec.photoUpload : '');
-    const driveId = extractGoogleDriveFileId(rawUrl);
 
-    if (rec.mediaDataUrl) {
-      content.innerHTML = '<img src="' + rec.mediaDataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" />';
+    // 建立 Google Drive 內嵌預覽 iframe（支援所有 HEIC / JPG / 影片，雲端自動轉碼）
+    const buildDrivePreviewIframe = (dId) => {
+      const previewUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(dId) + '/preview';
+      return '<div class="w-full rounded-xl overflow-hidden bg-black border border-slate-700">' +
+        '<iframe src="' + previewUrl + '" class="w-full h-[65vh] border-0" allow="autoplay; fullscreen" loading="lazy"></iframe>' +
+      '</div>';
+    };
+
+    // 1. 若有本地剛上傳的預覽圖／影片（排除無法在瀏覽器直接解碼的 HEIC）
+    const canRenderLocal = localList.length > 0 && localList.every(u => !/^data:image\/hei[cf]/i.test(u));
+    if (canRenderLocal) {
+      content.innerHTML = '<div class="w-full space-y-4 max-h-[72vh] overflow-y-auto px-1">' +
+        localList.map(function(dUrl, i) {
+          const isVid = isVideoDataUrl(dUrl);
+          const dIdForItem = extractGoogleDriveFileId(urls[i] || '');
+          const fallbackAttr = dIdForItem
+            ? ' onerror="this.outerHTML=\'<iframe src=\\\'https://drive.google.com/file/d/' + encodeURIComponent(dIdForItem) + '/preview\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"'
+            : '';
+          const tag = isVid
+            ? '<video src="' + dUrl + '" controls playsinline class="w-full max-h-[65vh] rounded-xl bg-black mx-auto"></video>'
+            : '<img src="' + dUrl + '" alt="現場相片" class="w-full max-h-[65vh] rounded-xl object-contain bg-white mx-auto"' + fallbackAttr + ' />';
+          return '<div class="space-y-1">' +
+            (localList.length > 1 ? '<p class="text-[12px] font-bold text-[#BDF2F6]">附件 ' + (i + 1) + ' / ' + localList.length + (isVid ? '（影片）' : '（相片）') + '</p>' : '') +
+            tag +
+          '</div>';
+        }).join('') +
+      '</div>';
       openModal('mediaModal');
       return;
     }
 
-    if (driveId) {
-      if (sessionMediaCache[driveId]) {
-        content.innerHTML = '<img src="' + sessionMediaCache[driveId].dataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" />';
-        openModal('mediaModal');
-        return;
-      }
+    if (rec.mediaDataUrl && urls.length <= 1 && !/^data:image\/hei[cf]/i.test(rec.mediaDataUrl)) {
+      const dIdSingle = extractGoogleDriveFileId(urls[0] || rec.photoUrl || rec.photoUpload);
+      const isVid = rec.mediaType === 'video' || isVideoDataUrl(rec.mediaDataUrl);
+      const fallbackIframe = dIdSingle
+        ? 'onerror="this.outerHTML=\'<iframe src=\\\'https://drive.google.com/file/d/' + encodeURIComponent(dIdSingle) + '/preview\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"'
+        : '';
+      content.innerHTML = isVid
+        ? '<video src="' + rec.mediaDataUrl + '" controls autoplay playsinline class="w-full max-h-[70vh] rounded-xl bg-black"></video>'
+        : '<img src="' + rec.mediaDataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" ' + fallbackIframe + ' />';
+      openModal('mediaModal');
+      return;
+    }
 
+    // 2. 處理 Google Drive 單張或多張相片/影片
+    if (urls.length > 0) {
       content.innerHTML =
         '<div class="flex flex-col items-center justify-center py-10 px-4 text-center space-y-3 text-white">' +
           '<div class="w-9 h-9 border-4 border-[#BDF2F6] border-t-transparent rounded-full animate-spin"></div>' +
-          '<p class="text-[14px] font-bold text-[#BDF2F6]">正在快速載入現場相片...</p>' +
+          '<p class="text-[14px] font-bold text-[#BDF2F6]">正在載入現場附件（共 ' + urls.length + ' 項）...</p>' +
         '</div>';
       openModal('mediaModal');
 
-      try {
-        const proxyRes = await fetchDriveMediaViaGasProxy(driveId);
-        if (proxyRes && proxyRes.status === 'success' && proxyRes.dataUrl) {
-          content.innerHTML = '<img src="' + proxyRes.dataUrl + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" />';
-          return;
-        }
-      } catch (err) {}
+      const itemHtmlList = await Promise.all(urls.map(async function(url, idx) {
+        const labelHtml = urls.length > 1 ? '<p class="text-[12px] font-bold text-[#BDF2F6] text-left mb-1">附件 ' + (idx + 1) + ' / ' + urls.length + '</p>' : '';
 
-      const previewImgUrl = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1600';
-      const drivePreviewIframeUrl = 'https://drive.google.com/file/d/' + driveId + '/preview';
-      content.innerHTML = '<img src="' + escapeHtml(previewImgUrl) + '" alt="現場相片" class="w-full max-h-[72vh] rounded-xl shadow-lg object-contain bg-white" onerror="this.outerHTML=\'<iframe src=\\\'' + escapeHtml(drivePreviewIframeUrl) + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-white\\\'></iframe>\'" />';
+        if (/\/folders\//i.test(url)) {
+          return '<div>' + labelHtml +
+            '<div class="bg-white rounded-xl p-6 text-center space-y-2">' +
+              '<p class="text-[14.5px] font-bold text-[#415E91]">試算表 G 欄連結為「資料夾」而非單一檔案</p>' +
+              '<p class="text-[12.5px] text-[#5B81B2]">請開啟該資料夾，複製裡面相片或影片的共用連結貼回試算表 G 欄。</p>' +
+            '</div>' +
+          '</div>';
+        }
+
+        const dId = extractGoogleDriveFileId(url);
+        if (!dId) {
+          return '<div>' + labelHtml + '<div class="bg-white rounded-xl p-4 text-center text-[#415E91] text-[13px] font-bold">無法識別此附件格式</div></div>';
+        }
+
+        const safePreviewUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(dId) + '/preview';
+        const thumbUrl = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(dId) + '&sz=w1600';
+
+        // 優先透過 GAS 後端抓取原檔轉為 Base64
+        try {
+          const proxyRes = await fetchDriveMediaViaGasProxy(dId);
+          if (proxyRes && proxyRes.status === 'success' && proxyRes.dataUrl && proxyRes.dataUrl.length > 100) {
+            const mime = String(proxyRes.mimeType || '').toLowerCase();
+            const isVideo = mime.startsWith('video/') || isVideoDataUrl(proxyRes.dataUrl);
+            if (isVideo) {
+              return '<div>' + labelHtml +
+                '<video src="' + proxyRes.dataUrl + '" controls playsinline class="w-full max-h-[68vh] rounded-xl bg-black mx-auto" ' +
+                'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"></video>' +
+              '</div>';
+            }
+            // 若為 iPhone HEIC（即使副檔名為 .jpg），<img> 解碼失敗時會自動無縫切換為 Google Drive 雲端轉碼預覽框
+            return '<div>' + labelHtml +
+              '<img src="' + proxyRes.dataUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
+              'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
+            '</div>';
+          }
+        } catch (err) {}
+
+        // 備援：先嘗試高畫質縮圖，失敗則直接顯示 Google Drive 內嵌預覽
+        return '<div>' + labelHtml +
+          '<img src="' + thumbUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
+          'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
+        '</div>';
+      }));
+
+      content.innerHTML = '<div class="w-full space-y-4 max-h-[74vh] overflow-y-auto px-1">' + itemHtmlList.join('') + '</div>';
       return;
     }
 
-    content.innerHTML = '<div class="bg-white rounded-xl p-6 text-center max-w-xs w-full"><p class="text-[14px] font-bold text-[#415E91]">此為舊版 Google 表單直接上傳，無內嵌預覽圖。</p></div>';
+    // 3. G 欄只有「有」字眼、完全沒有任何網址時
+    content.innerHTML =
+      '<div class="bg-white rounded-xl p-6 text-center max-w-sm w-full space-y-2">' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片。</p>' +
+      '</div>';
     openModal('mediaModal');
   }
 
@@ -1015,7 +1079,8 @@
 
   function updateCounters() {
     const pending = getPendingRecords().length;
-    document.getElementById('badge-pending').textContent = pending;
+    const badgePendingEl = document.getElementById('badge-pending');
+    if (badgePendingEl) badgePendingEl.textContent = pending;
     document.getElementById('bnavPendingBadge').textContent = pending;
     const snavBadge = document.getElementById('snavPendingBadge');
     if (snavBadge) snavBadge.textContent = pending;
@@ -1024,7 +1089,7 @@
   }
 
   function sanitizeCellText(val) {
-    return (val === null || val === undefined) ? '' : String(val).replace(/[\r\n\t\u0000-\u001F]+/g, ' ').trim();
+    return (val === null || val === undefined) ? '' : String(val).replace(/[\r\n\t]+/g, ' ').trim();
   }
 
   function normalizeDateForInput(rawVal) {
@@ -1045,7 +1110,7 @@
   }
 
   function saveWebMediaForRecord(ts, reporter, location, dataUrl) {
-    if (!dataUrl) return;
+    if (!dataUrl || isVideoDataUrl(dataUrl)) return;
     try {
       const map = JSON.parse(localStorage.getItem(WEB_MEDIA_MAP_KEY) || '{}');
       map[ts + '||' + reporter + '||' + location] = { dataUrl, mediaType: 'image' };
@@ -1063,6 +1128,7 @@
     const pUrl = sanitizeCellText(item.photoUrl);
     const driveId = extractGoogleDriveFileId(pUrl || photo);
     const cachedProxy = driveId ? sessionMediaCache[driveId] : null;
+    const resolvedDataUrl = item.mediaDataUrl || (cachedProxy ? cachedProxy.dataUrl : (localMedia ? localMedia.dataUrl : ''));
 
     return {
       id: 'gas-' + (item.rowIndex || idx) + '-' + String(ts || idx),
@@ -1080,7 +1146,10 @@
       remark: sanitizeCellText(item.remark),
       status: sanitizeCellText(item.status) || (cDate ? '已完成' : '待處理'),
       photoUrl: pUrl,
-      mediaDataUrl: item.mediaDataUrl || (cachedProxy ? cachedProxy.dataUrl : (localMedia ? localMedia.dataUrl : ''))
+      photoUrls: Array.isArray(item.photoUrls) ? item.photoUrls : [],
+      mediaDataUrl: resolvedDataUrl,
+      mediaType: isVideoDataUrl(resolvedDataUrl) ? 'video' : (cachedProxy && cachedProxy.mimeType && cachedProxy.mimeType.startsWith('video/') ? 'video' : 'image'),
+      mediaDataUrls: Array.isArray(item.mediaDataUrls) ? item.mediaDataUrls : []
     };
   }
 
@@ -1120,10 +1189,6 @@
       }
 
       saveLocalData();
-      const subEl = document.getElementById('syncStatusSubtext');
-      if (subEl) {
-        subEl.textContent = '已同步雲端（' + new Date().toTimeString().slice(0, 5) + ' 更新）・如無顯示則表示已完成維修';
-      }
       if (showFeedback) showToast('已同步最新 ' + getPendingRecords().length + ' 筆待處理紀錄', 'success');
     } catch (err) {
       if (showFeedback) showToast('雲端同步失敗：' + err.message, 'error');
@@ -1140,8 +1205,11 @@
   }
 
   async function postToGas(payload) {
+    const hasMedia = Boolean(payload.photoBase64) || (Array.isArray(payload.photoBase64List) && payload.photoBase64List.length > 0);
+    const hasVideo = (Array.isArray(payload.photoBase64List) && payload.photoBase64List.some(d => isVideoDataUrl(d))) || isVideoDataUrl(payload.photoBase64);
     if (isGasNativeAvailable()) {
-      const rawRes = await runGasServerFunction('apiHandleAction', JSON.stringify(payload), payload.photoBase64 ? 30000 : 12000);
+      const timeout = hasVideo ? 60000 : (hasMedia ? 30000 : 12000);
+      const rawRes = await runGasServerFunction('apiHandleAction', JSON.stringify(payload), timeout);
       return (typeof rawRes === 'string') ? JSON.parse(rawRes) : rawRes;
     }
     const jsonStr = JSON.stringify(payload);
@@ -1152,12 +1220,19 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: jsonStr
       });
-      return await res.json();
+      const data = await res.json();
+      return data;
     } catch (err) {
       const formBody = new URLSearchParams();
       formBody.append('payload', jsonStr);
-      await fetch(GAS_WEB_APP_URL, { method: 'POST', mode: 'no-cors', body: formBody });
-      return { status: 'success' };
+      await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: formBody.toString()
+      });
+      await new Promise(r => setTimeout(r, hasVideo ? 4500 : 2500));
+      return { status: 'success', fallback: true };
     }
   }
 
@@ -1182,10 +1257,10 @@
   }
 
   // =========================================================================
-  // 表單驗證與相片上傳（支援 iPhone 彈出「拍照 / 相片圖庫」選單及電腦拖放）
+  // 表單驗證與相片／影片自動轉檔上傳（統一轉為標準 .jpg 與 .mp4）
   // =========================================================================
   function isValidChineseName(name) {
-    return /^[\u4e00-\u9fa5·]{2,10}$/.test(name.trim());
+    return /^[一-龥·]{2,10}$/.test(name.trim());
   }
 
   function setupRealtimeNameCheck() {
@@ -1200,11 +1275,11 @@
       tag.classList.remove('hidden');
       if (isValidChineseName(val)) {
         tag.textContent = '✓ 正確';
-        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
+        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
         err.classList.add('hidden');
       } else {
         tag.textContent = '請填全中文';
-        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200';
+        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200';
       }
     });
   }
@@ -1215,9 +1290,10 @@
     if (!dropZone || !mediaInput) return;
 
     dropZone.addEventListener('click', (e) => { if (!e.target.closest('button')) mediaInput.click(); });
-    mediaInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleSelectedPhoto(e.target.files[0]); });
+    mediaInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) handleSelectedMedia(e.target.files);
+    });
 
-    // 電腦版拖放相片支援
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
       dropZone.classList.add('border-[#415E91]', 'bg-[#BDF2F6]/50');
@@ -1228,67 +1304,368 @@
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('border-[#415E91]', 'bg-[#BDF2F6]/50');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleSelectedPhoto(e.dataTransfer.files[0]);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleSelectedMedia(e.dataTransfer.files);
       }
     });
   }
 
-  function compressImageDataUrl(rawDataUrl, maxDim = 1024, quality = 0.75) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+  const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 單張相片嚴格上限 2MB
+
+  // 將任何 iOS (HEIC/HEIF) 或 Android 相片統一轉換並壓縮為標準 JPG
+  // 將相片轉換並壓縮為標準 JPG；若瀏覽器與 heic2any 均無法解碼新版 10-bit HEIC，則回傳原檔交由雲端處理
+  // 將相片轉換並動態循環壓縮至 2MB 以內之標準 JPG
+  async function convertAnyImageToJpgDataUrl(file, initialMaxDim = 1280, initialQuality = 0.80) {
+    const lowerName = String(file.name || '').toLowerCase();
+    const isHeic = file.type === 'image/heic' || file.type === 'image/heif' || lowerName.endsWith('.heic') || lowerName.endsWith('.heif');
+    const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
+    const targetMaxBytes = Math.floor(MAX_PHOTO_BYTES * 0.92); // 預留 Base64 編碼空間，確保實際檔案 < 1.85MB
+
+    // 循環縮放與調整畫質，直到檔案小於 2MB
+    const compressSourceToUnder2MB = (source, origW, origH) => {
+      const steps = [
+        { maxDim: initialMaxDim, quality: initialQuality },
+        { maxDim: 1080, quality: 0.70 },
+        { maxDim: 960, quality: 0.60 },
+        { maxDim: 800, quality: 0.50 },
+        { maxDim: 640, quality: 0.40 }
+      ];
+
+      let lastDataUrl = '';
+      for (const step of steps) {
+        let w = origW, h = origH;
+        if (w > step.maxDim || h > step.maxDim) {
+          if (w >= h) { h = Math.round((h * step.maxDim) / w); w = step.maxDim; }
+          else { w = Math.round((w * step.maxDim) / h); h = step.maxDim; }
         }
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        try { resolve(canvas.toDataURL('image/jpeg', quality)); }
-        catch (err) { resolve(rawDataUrl); }
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(source, 0, 0, w, h);
+
+        lastDataUrl = canvas.toDataURL('image/jpeg', step.quality);
+        const approxBytes = Math.round((lastDataUrl.length * 3) / 4);
+        if (approxBytes <= targetMaxBytes) {
+          return lastDataUrl;
+        }
+      }
+      return lastDataUrl;
+    };
+
+    // 1. 優先嘗試瀏覽器原生 createImageBitmap（支援 Safari 原生解碼 HEIC）
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const jpgUrl = compressSourceToUnder2MB(bitmap, bitmap.width, bitmap.height);
+        if (bitmap.close) bitmap.close();
+        return { dataUrl: jpgUrl, name: baseName + '.jpg', mimeType: 'image/jpeg', isRawHeic: false };
+      } catch (e) {}
+    }
+
+    // 2. 若為 HEIC，嘗試透過 heic2any 轉為 JPEG Blob
+    let targetBlob = file;
+    if (isHeic && typeof window.heic2any === 'function') {
+      try {
+        const converted = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.75 });
+        targetBlob = Array.isArray(converted) ? converted[0] : converted;
+      } catch (e) {}
+    }
+
+    // 3. 透過 <img> 載入並進行 < 2MB 動態壓縮
+    const rawDataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = () => reject(new Error('讀取相片失敗'));
+      reader.readAsDataURL(targetBlob);
+    });
+
+    try {
+      const jpgUrl = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(compressSourceToUnder2MB(img, img.width, img.height));
+        img.onerror = () => reject(new Error('無法解析此相片格式'));
+        img.src = rawDataUrl;
+      });
+      return { dataUrl: jpgUrl, name: baseName + '.jpg', mimeType: 'image/jpeg', isRawHeic: false };
+    } catch (err) {
+      // 4. 降級方案：若為瀏覽器無法解碼之原生 10-bit HEIC，標記交由 GAS 後端轉存壓縮 JPG
+      if (isHeic) {
+        const heicDataUrl = rawDataUrl.startsWith('data:image/heic') || rawDataUrl.startsWith('data:image/heif')
+          ? rawDataUrl
+          : rawDataUrl.replace(/^data:[^;]*;/, 'data:image/heic;');
+        return { dataUrl: heicDataUrl, name: baseName + '.heic', mimeType: 'image/heic', isRawHeic: true };
+      }
+      throw err;
+    }
+  }
+
+  // 將 iOS (.mov) 或 Android 影片統一轉換/封裝為標準 MP4 格式
+  async function convertAnyVideoToMp4DataUrl(file) {
+    const lowerName = String(file.name || '').toLowerCase();
+    const isAlreadyMp4 = file.type === 'video/mp4' || lowerName.endsWith('.mp4');
+
+    if (isAlreadyMp4) {
+      const rawUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('讀取影片失敗'));
+        reader.readAsDataURL(file);
+      });
+      return rawUrl.replace(/^data:[^;]+;/, 'data:video/mp4;');
+    }
+
+    const mp4MimeCandidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=h264', 'video/mp4'];
+    const supportedMp4Mime = (typeof MediaRecorder !== 'undefined')
+      ? mp4MimeCandidates.find(m => MediaRecorder.isTypeSupported(m))
+      : '';
+
+    if (supportedMp4Mime) {
+      try {
+        const transcodedUrl = await transcodeVideoToMp4ViaRecorder(file, supportedMp4Mime);
+        if (transcodedUrl) return transcodedUrl;
+      } catch (e) {}
+    }
+
+    const fallbackUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = () => reject(new Error('讀取影片失敗'));
+      reader.readAsDataURL(file);
+    });
+    return fallbackUrl.replace(/^data:[^;]+;/, 'data:video/mp4;');
+  }
+
+  function transcodeVideoToMp4ViaRecorder(file, mimeType) {
+    return new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.src = objUrl;
+      video.muted = true;
+      video.playsInline = true;
+
+      video.onloadedmetadata = () => {
+        const maxSide = 960;
+        let w = video.videoWidth || 640;
+        let h = video.videoHeight || 360;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+          else { w = Math.round((w * maxSide) / h); h = maxSide; }
+        }
+        w = w % 2 === 0 ? w : w - 1;
+        h = h % 2 === 0 ? h : h - 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        const stream = canvas.captureStream(24);
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1500000 });
+        const chunks = [];
+
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        recorder.onstop = () => {
+          URL.revokeObjectURL(objUrl);
+          const mp4Blob = new Blob(chunks, { type: 'video/mp4' });
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('MP4 封裝失敗'));
+          reader.readAsDataURL(mp4Blob);
+        };
+        recorder.onerror = (err) => { URL.revokeObjectURL(objUrl); reject(err); };
+
+        let rafId = null;
+        function drawFrame() {
+          if (video.paused || video.ended) return;
+          ctx.drawImage(video, 0, 0, w, h);
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        video.onended = () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          if (recorder.state !== 'inactive') recorder.stop();
+        };
+
+        recorder.start(250);
+        video.play().then(() => drawFrame()).catch((err) => {
+          URL.revokeObjectURL(objUrl);
+          reject(err);
+        });
       };
-      img.onerror = () => resolve(rawDataUrl);
-      img.src = rawDataUrl;
+
+      video.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('無法載入影片')); };
     });
   }
 
-  function handleSelectedPhoto(file) {
-    if (!file.type.startsWith('image/')) {
-      showToast('僅支援相片上傳（JPG / PNG / HEIC）', 'error');
+  function formatFileSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    return (bytes / 1024).toFixed(1) + ' KB';
+  }
+
+  function triggerAddMoreMedia(e) {
+    if (e) e.stopPropagation();
+    const input = document.getElementById('mediaInput');
+    if (input) input.click();
+  }
+
+  function removeSingleMediaItem(e, idx) {
+    if (e) e.stopPropagation();
+    uploadedMediaList.splice(idx, 1);
+    renderMediaGridPreview();
+  }
+
+  function renderMediaGridPreview() {
+    const placeholder = document.getElementById('dropZonePlaceholder');
+    const previewBox = document.getElementById('mediaPreviewBox');
+    const grid = document.getElementById('mediaGridPreview');
+    if (!placeholder || !previewBox || !grid) return;
+
+    if (uploadedMediaList.length === 0) {
+      const inputEl = document.getElementById('mediaInput');
+      if (inputEl) inputEl.value = '';
+      placeholder.classList.remove('hidden');
+      previewBox.classList.add('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+
+    const photoCount = uploadedMediaList.filter(m => m.kind === 'image').length;
+    const videoCount = uploadedMediaList.filter(m => m.kind === 'video').length;
+    const totalBytes = uploadedMediaList.reduce((sum, m) => sum + (m.byteSize || 0), 0);
+    const summaryParts = [];
+    if (photoCount > 0) summaryParts.push(photoCount + ' 張相片 (.jpg)');
+    if (videoCount > 0) summaryParts.push(videoCount + ' 條影片 (.mp4)');
+
+    placeholder.classList.add('hidden');
+    previewBox.classList.remove('hidden');
+    document.getElementById('mediaFileName').textContent = '已選取 ' + summaryParts.join('、');
+    document.getElementById('mediaFileSize').textContent = '總大小：' + formatFileSize(totalBytes);
+
+    // 在 renderMediaGridPreview 中替換 thumbInner 的判斷：
+    grid.innerHTML = uploadedMediaList.map((item, idx) => {
+      let thumbInner = '';
+      if (item.kind === 'image' && !item.isRawHeic) {
+        thumbInner = '<img src="' + item.dataUrl + '" alt="' + escapeHtml(item.name) + '" class="w-full h-full object-cover" />';
+      } else if (item.kind === 'image' && item.isRawHeic) {
+        thumbInner = '<div class="w-full h-full flex flex-col items-center justify-center bg-[#f0fbfc] text-[#415E91] p-1 text-center">' +
+          '<span class="text-[20px]">🖼️</span>' +
+          '<span class="text-[10px] font-bold truncate w-full mt-0.5">' + escapeHtml(item.name) + '</span>' +
+          '<span class="text-[9px] text-[#5B81B2]">HEIC 原檔</span>' +
+        '</div>';
+      } else {
+        thumbInner = '<video src="' + item.dataUrl + '" class="w-full h-full object-cover" muted playsinline></video>' +
+          '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-bold">🎬 MP4</span>';
+      }
+
+      return '<div class="relative aspect-square rounded-xl overflow-hidden bg-[#BDF2F6]/50 border border-[#779EC8]">' +
+        thumbInner +
+        '<button type="button" onclick="removeSingleMediaItem(event, ' + idx + ')" title="移除此項目" ' +
+          'class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center shadow hover:bg-rose-700 cursor-pointer">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  async function handleSelectedMedia(fileList) {
+    const allFiles = Array.from(fileList);
+    const imageExts = /\.(jpg|jpeg|png|webp|heic|heif|gif|bmp)$/i;
+    const videoExts = /\.(mp4|mov|m4v|3gp|webm|avi|mkv)$/i;
+
+    const imageFiles = allFiles.filter(f => f.type.startsWith('image/') || imageExts.test(f.name || ''));
+    const videoFiles = allFiles.filter(f => f.type.startsWith('video/') || videoExts.test(f.name || ''));
+
+    if (imageFiles.length === 0 && videoFiles.length === 0) {
+      showToast('僅支援相片（JPG / PNG / HEIC）及影片（MP4 / MOV）', 'error');
       document.getElementById('mediaInput').value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const compressedDataUrl = await compressImageDataUrl(e.target.result, 1024, 0.75);
-      const approxBytes = Math.round((compressedDataUrl.length * 3) / 4);
-      uploadedMedia = {
-        dataUrl: compressedDataUrl,
-        name: (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg',
-        mimeType: 'image/jpeg',
-        size: (approxBytes / 1024).toFixed(1) + ' KB'
-      };
+    const existingPhotos = uploadedMediaList.filter(m => m.kind === 'image').length;
+    const existingVideos = uploadedMediaList.filter(m => m.kind === 'video').length;
+    const remainPhotos = Math.max(0, MAX_PHOTOS - existingPhotos);
+    const remainVideos = Math.max(0, MAX_VIDEOS - existingVideos);
 
-      document.getElementById('dropZonePlaceholder').classList.add('hidden');
-      document.getElementById('mediaPreviewBox').classList.remove('hidden');
-      document.getElementById('mediaFileName').textContent = uploadedMedia.name;
-      document.getElementById('mediaFileSize').textContent = uploadedMedia.size;
-      document.getElementById('mediaThumbContainer').innerHTML =
-        '<img src="' + uploadedMedia.dataUrl + '" alt="預覽" class="w-full h-full object-cover" />';
-    };
-    reader.readAsDataURL(file);
+    const warnings = [];
+    if (imageFiles.length > remainPhotos) {
+      warnings.push('相片最多 ' + MAX_PHOTOS + ' 張，僅可再新增 ' + remainPhotos + ' 張');
+    }
+    if (videoFiles.length > remainVideos) {
+      warnings.push('影片最多 ' + MAX_VIDEOS + ' 條，僅可再新增 ' + remainVideos + ' 條');
+    }
+
+    const selectedImages = imageFiles.slice(0, remainPhotos);
+    const candidateVideos = videoFiles.slice(0, remainVideos);
+    const validVideos = [];
+
+    for (const vFile of candidateVideos) {
+      if (vFile.size > MAX_VIDEO_BYTES) {
+        warnings.push('影片「' + vFile.name + '」超過 18MB 上限已略過');
+      } else {
+        validVideos.push(vFile);
+      }
+    }
+
+    if (selectedImages.length === 0 && validVideos.length === 0) {
+      showToast(warnings[0] || '已達相片或影片數量上限', 'error');
+      document.getElementById('mediaInput').value = '';
+      return;
+    }
+
+    if (warnings.length > 0) {
+      showToast(warnings.join('；'), 'info');
+    }
+
+    showToast('正在轉換為標準 JPG / MP4 格式...', 'info');
+
+    // 在 handleSelectedMedia 中替換 for (const file of selectedImages) 迴圈：
+    for (const file of selectedImages) {
+      try {
+        const resImg = await convertAnyImageToJpgDataUrl(file, 1280, 0.80);
+        const approxBytes = Math.round((resImg.dataUrl.length * 3) / 4);
+        if (!resImg.isRawHeic && approxBytes > MAX_PHOTO_BYTES) {
+          showToast('相片「' + file.name + '」壓縮後仍超過 2MB，已略過', 'error');
+          continue;
+        }
+        uploadedMediaList.push({
+          dataUrl: resImg.dataUrl,
+          name: resImg.name,
+          mimeType: resImg.mimeType,
+          kind: 'image',
+          isRawHeic: resImg.isRawHeic,
+          byteSize: approxBytes
+        });
+      } catch (err) {
+        showToast('相片「' + file.name + '」處理失敗：' + err.message, 'error');
+      }
+    }
+
+    for (const vFile of validVideos) {
+      try {
+        const mp4DataUrl = await convertAnyVideoToMp4DataUrl(vFile);
+        const approxBytes = Math.round((mp4DataUrl.length * 3) / 4);
+        const baseName = (vFile.name || 'video').replace(/\.[^.]+$/, '');
+        uploadedMediaList.push({
+          dataUrl: mp4DataUrl,
+          name: baseName + '.mp4',
+          mimeType: 'video/mp4',
+          kind: 'video',
+          byteSize: approxBytes
+        });
+      } catch (err) {
+        showToast('影片「' + vFile.name + '」轉換失敗：' + err.message, 'error');
+      }
+    }
+
+    document.getElementById('mediaInput').value = '';
+    renderMediaGridPreview();
   }
 
   function clearUploadedMedia(e) {
     if (e) e.stopPropagation();
-    uploadedMedia = null;
-    document.getElementById('mediaInput').value = '';
-    document.getElementById('dropZonePlaceholder').classList.remove('hidden');
-    document.getElementById('mediaPreviewBox').classList.add('hidden');
+    uploadedMediaList = [];
+    renderMediaGridPreview();
   }
 
   function resetFormFields() {
@@ -1332,7 +1709,8 @@
       materialPurchase: materialEl ? materialEl.value : '不需要購買'
     };
 
-    document.getElementById('submitConfirmPromptBody').classList.remove('hidden');
+    const promptBody = document.getElementById('submitConfirmPromptBody');
+    if (promptBody) promptBody.classList.remove('hidden');
     document.getElementById('submitConfirmLoadingBody').classList.add('hidden');
     document.getElementById('submitConfirmFooter').classList.remove('hidden');
     openModal('submitConfirmModal');
@@ -1340,21 +1718,26 @@
 
   async function executeConfirmedSubmit() {
     if (!pendingSubmitDraft) return;
-    document.getElementById('submitConfirmPromptBody').classList.add('hidden');
+    const promptBody = document.getElementById('submitConfirmPromptBody');
+    if (promptBody) promptBody.classList.add('hidden');
     document.getElementById('submitConfirmFooter').classList.add('hidden');
     document.getElementById('submitConfirmLoadingBody').classList.remove('hidden');
 
     const draft = pendingSubmitDraft;
     const now = new Date();
-    const ts = now.getFullYear() + '/' +
-      String(now.getMonth() + 1).padStart(2, '0') + '/' +
+    const ts = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
       String(now.getDate()).padStart(2, '0') + ' ' +
       String(now.getHours()).padStart(2, '0') + ':' +
       String(now.getMinutes()).padStart(2, '0') + ':' +
       String(now.getSeconds()).padStart(2, '0');
 
-    if (uploadedMedia && uploadedMedia.dataUrl) {
-      saveWebMediaForRecord(ts, draft.reporterName, draft.locationDetail, uploadedMedia.dataUrl);
+    const localMediaDataUrls = uploadedMediaList.map(m => m.dataUrl);
+    const localMediaNames = uploadedMediaList.map(m => m.name);
+    const firstItem = uploadedMediaList[0] || null;
+    const firstPhotoItem = uploadedMediaList.find(m => m.kind === 'image') || null;
+    if (firstPhotoItem) {
+      saveWebMediaForRecord(ts, draft.reporterName, draft.locationDetail, firstPhotoItem.dataUrl);
     }
 
     try {
@@ -1366,21 +1749,48 @@
         colD: draft.locationArea,
         location: draft.locationDetail,
         description: draft.issueDescription,
-        photoUpload: uploadedMedia ? '有' : '',
+        photoUpload: localMediaDataUrls.length > 0 ? '有' : '',
         buy: draft.materialPurchase,
         support: '不需要',
-        photoBase64: uploadedMedia ? uploadedMedia.dataUrl : '',
-        photoName: uploadedMedia ? uploadedMedia.name : '',
-        mimeType: uploadedMedia ? uploadedMedia.mimeType : ''
+        photoBase64: firstItem ? firstItem.dataUrl : '',
+        photoBase64List: localMediaDataUrls,
+        photoName: firstItem ? firstItem.name : '',
+        photoNameList: localMediaNames,
+        mimeType: firstItem ? firstItem.mimeType : ''
       });
 
       if (res && res.status === 'error') throw new Error(res.message || '雲端寫入失敗');
-      await fetchRecordsFromGas(false, false);
+
+      const newRecord = normalizeRecordItem({
+        rowIndex: res.rowIndex || (records.length + 2),
+        timestamp: ts,
+        reporter: draft.reporterName,
+        type: draft.repairType,
+        colD: draft.locationArea,
+        location: draft.locationDetail,
+        description: draft.issueDescription,
+        photoUpload: (res.photoUrls && res.photoUrls.length > 0) ? res.photoUrls.join(', ') : (res.photoUrl || (localMediaDataUrls.length > 0 ? '有' : '無')),
+        photoUrl: res.photoUrl || '',
+        photoUrls: res.photoUrls || [],
+        mediaDataUrl: firstItem ? firstItem.dataUrl : '',
+        mediaDataUrls: localMediaDataUrls,
+        buy: draft.materialPurchase,
+        completionDate: '',
+        support: '不需要',
+        remark: '',
+        status: '待處理'
+      }, 0);
+
+      records.unshift(newRecord);
+      saveLocalData();
+
       closeModal('submitConfirmModal');
       showToast('已成功呈報「' + draft.locationDetail + '」維修項目', 'success');
       resetFormFields();
       pendingSubmitDraft = null;
       switchTab('pending');
+
+      fetchRecordsFromGas(false, true);
     } catch (err) {
       closeModal('submitConfirmModal');
       showToast('提交失敗：' + err.message, 'error');
@@ -1417,13 +1827,37 @@
     toastTimer = setTimeout(() => {
       toast.classList.remove('translate-y-0', 'opacity-100');
       toast.classList.add('translate-y-[160%]', 'opacity-0');
-    }, 3000);
+    }, 3500);
   }
 
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
-  </script>
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+
+    const mediaModal = document.getElementById('mediaModal');
+    if (mediaModal && !mediaModal.classList.contains('hidden')) {
+      closeModal('mediaModal');
+      return;
+    }
+
+    const submitModal = document.getElementById('submitConfirmModal');
+    if (submitModal && !submitModal.classList.contains('hidden')) {
+      const loadingBody = document.getElementById('submitConfirmLoadingBody');
+      if (loadingBody && loadingBody.classList.contains('hidden')) {
+        closeModal('submitConfirmModal');
+      }
+      return;
+    }
+
+    const pendingView = document.getElementById('view-pending');
+    if (pendingView && !pendingView.classList.contains('hidden')) {
+      switchTab('form');
+    }
+  });
+</script>
 </body>
 </html>
