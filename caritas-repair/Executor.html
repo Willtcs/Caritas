@@ -323,7 +323,7 @@
         <p class="text-[12px] text-[#BDF2F6]">本裝置首次進入需驗證執行人 PIN 碼</p>
       </div>
       <form onsubmit="verifyExecutorPin(event)" class="p-5 space-y-4">
-        <input type="password" id="pinGateInput" inputmode="numeric" placeholder="預設為 577" required class="saas-input w-full px-3.5 py-2.5 rounded-xl border border-[#779EC8] text-center text-[18px] tracking-widest font-mono" />
+        <input type="password" id="pinGateInput" inputmode="numeric" placeholder="---" required class="saas-input w-full px-3.5 py-2.5 rounded-xl border border-[#779EC8] text-center text-[18px] tracking-widest font-mono" />
         <p id="pinGateErr" class="hidden text-[12px] text-rose-600 text-center font-bold">PIN 碼不正確，請重新輸入</p>
         <button type="submit" class="w-full py-3 rounded-xl bg-[#415E91] text-white font-bold cursor-pointer">解鎖並記憶此裝置</button>
       </form>
@@ -346,7 +346,7 @@
           <input type="checkbox" id="pinEnabledToggle" class="w-5 h-5 accent-[#415E91]" />
         </label>
         <div>
-          <label class="block text-[13px] font-bold text-[#415E91] mb-1">執行人 PIN 碼（預設 577）：</label>
+          <label class="block text-[13px] font-bold text-[#415E91] mb-1">執行人 PIN 碼：</label>
           <input type="text" id="pinCodeSettingInput" class="saas-input w-full px-3.5 py-2 rounded-xl border border-[#779EC8] font-mono" />
         </div>
         <div class="flex items-center gap-2">
@@ -393,7 +393,6 @@
     <p id="toastMessage" class="text-[13.5px] font-medium leading-snug flex-1">操作已完成</p>
   </div>
 
-  <!-- 自動引入獨立 JS 檔案 -->
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCHwbGTPm_C4C5ekBjIBmwKx7yXzZQC_rSeFQaGHrjvbrSTUhvQVDFedLPD3AEIfm31g/exec';
 
@@ -447,10 +446,10 @@
       const raw = localStorage.getItem(PIN_CONFIG_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return { enabled: parsed.enabled !== false, code: parsed.code || '577' };
+        return { enabled: parsed.enabled !== false, code: parsed.code || '---' };
       }
     } catch (e) {}
-    return { enabled: false, code: '577' };
+    return { enabled: false, code: '---' };
   }
 
   function checkExecutorPinGate() {
@@ -492,7 +491,7 @@
   function savePinSettings(e) {
     e.preventDefault();
     const enabled = document.getElementById('pinEnabledToggle').checked;
-    const code = (document.getElementById('pinCodeSettingInput').value || '').trim() || '577';
+    const code = (document.getElementById('pinCodeSettingInput').value || '').trim() || '';
     try {
       localStorage.setItem(PIN_CONFIG_KEY, JSON.stringify({ enabled: enabled, code: code }));
       localStorage.setItem(PIN_UNLOCKED_KEY, code);
@@ -602,6 +601,33 @@
     renderAllViews();
   }
 
+function parseTimestampMs(tsStr) {
+    if (!tsStr) return 0;
+    let str = String(tsStr).trim();
+    const isPM = /下午|PM/i.test(str);
+    const isAM = /上午|AM/i.test(str);
+    str = str.replace(/上午|下午|AM|PM/gi, '').trim();
+
+    const m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (m) {
+      const year = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const day = parseInt(m[3], 10);
+      let hour = m[4] ? parseInt(m[4], 10) : 0;
+      const minute = m[5] ? parseInt(m[5], 10) : 0;
+      const second = m[6] ? parseInt(m[6], 10) : 0;
+
+      if (isPM && hour < 12) hour += 12;
+      if (isAM && hour === 12) hour = 0;
+
+      const d = new Date(year, month, day, hour, minute, second);
+      if (!isNaN(d.getTime())) return d.getTime();
+    }
+
+    const fallback = Date.parse(str.replace(/-/g, '/'));
+    return isNaN(fallback) ? 0 : fallback;
+  }
+
   function getFilteredAndSortedRecords() {
     const list = records.filter(function(rec) {
       const isDone = rec.status === '已完成' || Boolean(rec.completionDate);
@@ -620,12 +646,20 @@
       return list.slice().sort(function(a, b) {
         const areaCmp = String(a.colD || '').localeCompare(String(b.colD || ''), 'zh-Hant');
         if (areaCmp !== 0) return areaCmp;
-        return String(a.location || '').localeCompare(String(b.location || ''), 'zh-Hant', { numeric: true });
+        const locCmp = String(a.location || '').localeCompare(String(b.location || ''), 'zh-Hant', { numeric: true });
+        if (locCmp !== 0) return locCmp;
+        return parseTimestampMs(b.timestamp) - parseTimestampMs(a.timestamp);
       });
     }
-    return list;
-  }
 
+    // 預設「最新時間」模式：嚴格依時間戳記由最新到最舊排列
+    return list.slice().sort(function(a, b) {
+      const diff = parseTimestampMs(b.timestamp) - parseTimestampMs(a.timestamp);
+      if (diff !== 0) return diff;
+      return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0);
+    });
+  }
+  
   function changePage(delta) {
     const filtered = getFilteredAndSortedRecords();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -692,7 +726,7 @@
 
       const buyOptions = ['待中央購買', '自行購買物料', '不需要購買'];
       if (rec.buy && !buyOptions.includes(rec.buy)) buyOptions.unshift(rec.buy);
-      const supportOptions = ['不需要', '須外界支援', '已聯絡承辦商'];
+      const supportOptions = ['不需要 / 校本處理', '須外界支援', 'EDB跟進'];
       if (rec.support && !supportOptions.includes(rec.support)) supportOptions.unshift(rec.support);
       const dateValue = normalizeDateForInput(rec.completionDate);
 
@@ -772,7 +806,7 @@
         
       const buyOptions = ['待中央購買', '自行購買物料', '不需要購買'];
       if (rec.buy && !buyOptions.includes(rec.buy)) buyOptions.unshift(rec.buy);
-      const supportOptions = ['不需要', '須外界支援', '已聯絡承辦商'];
+      const supportOptions = ['不需要 / 校本處理', '須外界支援', 'EDB跟進'];
       if (rec.support && !supportOptions.includes(rec.support)) supportOptions.unshift(rec.support);
       const dateValue = normalizeDateForInput(rec.completionDate);
 
@@ -1033,7 +1067,8 @@
     // 3. G 欄只有「有」字眼、完全沒有任何網址時
     content.innerHTML =
       '<div class="bg-white rounded-xl p-6 text-center max-w-sm w-full space-y-2">' +
-        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片。</p>' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片 /</p>' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">Chat內已發相片</p>' +
       '</div>';
     openModal('mediaModal');
   }
@@ -1344,5 +1379,6 @@
     }
   });
 </script>
+  
 </body>
 </html>
