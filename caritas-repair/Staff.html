@@ -478,6 +478,7 @@
   const STORAGE_KEY = 'caritas_lok_yi_repair_records_v12';
   const LOCATIONS_STORAGE_KEY = 'caritas_lok_yi_locations_v12';
   const LOCATIONS_BY_AREA_KEY = 'caritas_lok_yi_locations_by_area_v12';
+  const STAFF_NAMES_STORAGE_KEY = 'caritas_lok_yi_staff_names_v12';
   const WEB_MEDIA_MAP_KEY = 'caritas_lok_yi_web_media_v9';
   const PAGE_SIZE = 12;
 
@@ -506,6 +507,7 @@
   let records = [];
   let locationOptions = [...DEFAULT_LOCATIONS];
   let locationsByArea = { '日校': [], '宿舍': [] };
+  let staffNameList = []; // 雲端試算表「教職員名單」分頁姓名陣列
   let uploadedMediaList = []; // 元素格式: { dataUrl, name, mimeType, kind: 'image' | 'video', byteSize }
   let currentPage = 1;
   let isFetchingFromGas = false;
@@ -519,6 +521,7 @@
     applyUrlPrefill();
     setupPhotoInput();
     setupRealtimeNameCheck();
+    updateStaffRosterStatus();
     updateCounters();
     switchTab('form');
 
@@ -650,8 +653,43 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function parseTimestampMs(tsStr) {
+    if (!tsStr) return 0;
+    let str = String(tsStr).trim();
+    const isPM = /下午|PM/i.test(str);
+    const isAM = /上午|AM/i.test(str);
+    str = str.replace(/上午|下午|AM|PM/gi, '').trim();
+
+    // 支援 YYYY-MM-DD HH:mm:ss 或 YYYY/M/D H:mm:ss
+    const m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (m) {
+      const year = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const day = parseInt(m[3], 10);
+      let hour = m[4] ? parseInt(m[4], 10) : 0;
+      const minute = m[5] ? parseInt(m[5], 10) : 0;
+      const second = m[6] ? parseInt(m[6], 10) : 0;
+
+      if (isPM && hour < 12) hour += 12;
+      if (isAM && hour === 12) hour = 0;
+
+      const d = new Date(year, month, day, hour, minute, second);
+      if (!isNaN(d.getTime())) return d.getTime();
+    }
+
+    const fallback = Date.parse(str.replace(/-/g, '/'));
+    return isNaN(fallback) ? 0 : fallback;
+  }
+
   function getPendingRecords() {
-    return records.filter(rec => !(rec.status === '已完成' || Boolean(rec.completionDate)));
+    return records
+      .filter(rec => !(rec.status === '已完成' || Boolean(rec.completionDate)))
+      .slice()
+      .sort((a, b) => {
+        const diff = parseTimestampMs(b.timestamp) - parseTimestampMs(a.timestamp);
+        if (diff !== 0) return diff;
+        return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0);
+      });
   }
 
   function changePage(delta) {
@@ -723,8 +761,7 @@
           '<button type="button" onclick="openMediaPreview(\'' + rec.id + '\')" class="w-full mt-2.5 p-2 rounded-xl bg-[#f0fbfc] active:bg-[#BDF2F6] border border-[#779EC8] text-[#415E91] flex items-center justify-between gap-2.5 transition-colors cursor-pointer">' +
             '<div class="flex items-center gap-2.5 min-w-0 pointer-events-none">' +
               (thumbSrc
-                ? '<img id="card-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" alt="縮圖" class="w-11 h-11 rounded-lg object-cover border border-[#779EC8]/70 bg-white shrink-0" onerror="this.style.display=\'none\'" />'
-                : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] text-[#415E91] flex items-center justify-center shrink-0 font-bold">🎬</div>') +
+              ? '<img id="card-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" alt="縮圖" class="w-11 h-11 rounded-lg object-cover border border-[#779EC8]/70 bg-white shrink-0" onerror="this.outerHTML=\'<div class=\\\'w-11 h-11 rounded-lg bg-[#BDF2F6] text-[#415E91] flex items-center justify-center shrink-0 text-[18px]\\\'>🖼️</div>\'" />'                : '<div class="w-11 h-11 rounded-lg bg-[#BDF2F6] text-[#415E91] flex items-center justify-center shrink-0 font-bold">🎬</div>') +
               '<div class="text-left min-w-0">' +
                 '<p class="text-[13px] font-bold text-[#415E91] truncate">檢視現場相片 / 影片</p>' +
                 '<p class="text-[11px] text-[#5B81B2]">點擊直接開啟放大預覽</p>' +
@@ -776,7 +813,7 @@
         const mediaCell = hasMediaFlag
           ? '<button type="button" onclick="openMediaPreview(\'' + rec.id + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f0fbfc] hover:bg-[#BDF2F6] border border-[#779EC8] text-[#415E91] text-[12px] font-bold transition-colors cursor-pointer">' +
               (thumbSrc
-                ? '<img id="tbl-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" alt="縮圖" class="w-6 h-6 rounded object-cover border border-[#9BD2E4]" onerror="this.style.display=\'none\'" />'
+                ? '<img id="tbl-thumb-' + rec.id + '" src="' + escapeHtml(thumbSrc) + '" alt="縮圖" class="w-6 h-6 rounded object-cover border border-[#9BD2E4]" onerror="this.outerHTML=\'<span>🖼️</span>\'" />'
                 : '<span>📷</span>') +
               '<span>檢視</span>' +
             '</button>'
@@ -801,6 +838,7 @@
     preloadVisiblePendingMedia();
   }
 </script>
+  
 <script>
   // =========================================================================
   // 安全通道相片 / 影片讀取 + 背景預載
@@ -911,14 +949,6 @@ async function openMediaPreview(id) {
 
     const content = document.getElementById('modalMediaContent');
 
-    // 建立 Google Drive 內嵌預覽 iframe（支援所有 HEIC / JPG / 影片，雲端自動轉碼）
-    const buildDrivePreviewIframe = (dId) => {
-      const previewUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(dId) + '/preview';
-      return '<div class="w-full rounded-xl overflow-hidden bg-black border border-slate-700">' +
-        '<iframe src="' + previewUrl + '" class="w-full h-[65vh] border-0" allow="autoplay; fullscreen" loading="lazy"></iframe>' +
-      '</div>';
-    };
-
     // 1. 若有本地剛上傳的預覽圖／影片（排除無法在瀏覽器直接解碼的 HEIC）
     const canRenderLocal = localList.length > 0 && localList.every(u => !/^data:image\/hei[cf]/i.test(u));
     if (canRenderLocal) {
@@ -996,7 +1026,6 @@ async function openMediaPreview(id) {
                 'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'"></video>' +
               '</div>';
             }
-            // 若為 iPhone HEIC（即使副檔名為 .jpg），<img> 解碼失敗時會自動無縫切換為 Google Drive 雲端轉碼預覽框
             return '<div>' + labelHtml +
               '<img src="' + proxyRes.dataUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
               'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
@@ -1004,7 +1033,6 @@ async function openMediaPreview(id) {
           }
         } catch (err) {}
 
-        // 備援：先嘗試高畫質縮圖，失敗則直接顯示 Google Drive 內嵌預覽
         return '<div>' + labelHtml +
           '<img src="' + thumbUrl + '" alt="現場相片" class="w-full max-h-[68vh] rounded-xl object-contain bg-white mx-auto" ' +
           'onerror="this.outerHTML=\'<iframe src=\\\'' + safePreviewUrl + '\\\' class=\\\'w-full h-[65vh] rounded-xl border-0 bg-black\\\'></iframe>\'" />' +
@@ -1018,7 +1046,8 @@ async function openMediaPreview(id) {
     // 3. G 欄只有「有」字眼、完全沒有任何網址時
     content.innerHTML =
       '<div class="bg-white rounded-xl p-6 text-center max-w-sm w-full space-y-2">' +
-        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片。</p>' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">此為舊版Google Drive相片夾，無內嵌相片 /</p>' +
+        '<p class="text-[14.5px] font-bold text-[#415E91]">Chat內已發相片</p>' +
       '</div>';
     openModal('mediaModal');
   }
@@ -1065,6 +1094,11 @@ async function openMediaPreview(id) {
         const parsedArea = JSON.parse(rawByArea);
         if (parsedArea && typeof parsedArea === 'object') locationsByArea = parsedArea;
       }
+      const rawStaff = localStorage.getItem(STAFF_NAMES_STORAGE_KEY);
+      if (rawStaff) {
+        const parsedStaff = JSON.parse(rawStaff);
+        if (Array.isArray(parsedStaff)) staffNameList = parsedStaff;
+      }
     } catch (e) { records = []; }
   }
 
@@ -1073,6 +1107,7 @@ async function openMediaPreview(id) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
       localStorage.setItem(LOCATIONS_STORAGE_KEY, JSON.stringify(locationOptions));
       localStorage.setItem(LOCATIONS_BY_AREA_KEY, JSON.stringify(locationsByArea));
+      localStorage.setItem(STAFF_NAMES_STORAGE_KEY, JSON.stringify(staffNameList));
     } catch (e) {}
     updateCounters();
   }
@@ -1188,6 +1223,17 @@ async function openMediaPreview(id) {
         renderLocationDropdown();
       }
 
+      // 讀取試算表「教職員名單」分頁（相容 staffNames / staffList / staff 等欄位名稱）
+      const incomingStaff = payload && (payload.staffNames || payload.staffList || payload.staff);
+      if (Array.isArray(incomingStaff) && incomingStaff.length > 0) {
+        staffNameList = Array.from(new Set(
+          incomingStaff
+            .map(item => (typeof item === 'object' && item !== null) ? sanitizeCellText(item.name || item.staffName || '') : sanitizeCellText(item))
+            .filter(Boolean)
+        ));
+        updateStaffRosterStatus();
+      }
+
       saveLocalData();
       if (showFeedback) showToast('已同步最新 ' + getPendingRecords().length + ' 筆待處理紀錄', 'success');
     } catch (err) {
@@ -1257,29 +1303,162 @@ async function openMediaPreview(id) {
   }
 
   // =========================================================================
-  // 表單驗證與相片／影片自動轉檔上傳（統一轉為標準 .jpg 與 .mp4）
+  // 教職員姓名即時驗證 + 自動完成下拉選單（從試算表「教職員名單」讀取）
   // =========================================================================
   function isValidChineseName(name) {
     return /^[一-龥·]{2,10}$/.test(name.trim());
   }
 
-  function setupRealtimeNameCheck() {
+  function updateStaffRosterStatus() {
+    const statusEl = document.getElementById('staffRosterStatus');
+    if (statusEl) statusEl.textContent = '';
+  }
+
+  function hideStaffDropdown() {
+    const dropdown = document.getElementById('staffNameDropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+  }
+
+  function renderStaffAutocomplete(keyword, autoCompleteIfUnique = false) {
+    const dropdown = document.getElementById('staffNameDropdown');
+    const listEl = document.getElementById('staffNameDropdownList');
+    const countEl = document.getElementById('staffMatchCount');
+    const input = document.getElementById('reporterName');
+    if (!dropdown || !listEl || !input) return;
+
+    const cleanKey = keyword.trim();
+    if (!cleanKey || staffNameList.length === 0) {
+      hideStaffDropdown();
+      return;
+    }
+
+    // 優先匹配姓氏（開頭相符），其次匹配名字包含該字
+    const prefixMatches = staffNameList.filter(name => name.startsWith(cleanKey));
+    const containMatches = staffNameList.filter(name => !name.startsWith(cleanKey) && name.includes(cleanKey));
+    const matches = prefixMatches.concat(containMatches);
+
+    if (matches.length === 0) {
+      hideStaffDropdown();
+      return;
+    }
+
+    // 情況 A：已經完全吻合名單中的姓名 -> 直接收起清單
+    if (matches.length === 1 && matches[0] === cleanKey) {
+      hideStaffDropdown();
+      return;
+    }
+
+    // 情況 B：輸入至少 2 個字且名單中「只剩唯一 1 位符合」-> 自動填入全名並收起清單
+    if (autoCompleteIfUnique && cleanKey.length >= 2 && matches.length === 1) {
+      input.value = matches[0];
+      hideStaffDropdown();
+      updateNameValidationBadge();
+      return;
+    }
+
+    // 情況 C：有多位同事符合 -> 顯示下拉清單供點選
+    if (countEl) countEl.textContent = matches.length + ' 位';
+
+    listEl.innerHTML = matches.map(name => {
+      const idx = name.indexOf(cleanKey);
+      let highlightedHtml = escapeHtml(name);
+      if (idx !== -1) {
+        const before = escapeHtml(name.slice(0, idx));
+        const matched = escapeHtml(name.slice(idx, idx + cleanKey.length));
+        const after = escapeHtml(name.slice(idx + cleanKey.length));
+        highlightedHtml = before + '<span class="bg-[#BDF2F6] text-[#415E91] px-0.5 rounded font-extrabold">' + matched + '</span>' + after;
+      }
+
+      return '<li data-staff-name="' + escapeHtml(name) + '" class="px-3.5 py-2.5 text-[14.5px] text-[#415E91] hover:bg-[#BDF2F6]/60 active:bg-[#BDF2F6] cursor-pointer flex items-center justify-between transition-colors">' +
+        '<span class="font-medium pointer-events-none">' + highlightedHtml + '</span>' +
+        '<span class="text-[11px] font-bold text-[#5B81B2] pointer-events-none">點選填入 ↵</span>' +
+      '</li>';
+    }).join('');
+
+    dropdown.classList.remove('hidden');
+  }
+
+  function updateNameValidationBadge() {
     const input = document.getElementById('reporterName');
     const tag = document.getElementById('nameValidationTag');
     const err = document.getElementById('err-reporterName');
+    if (!input || !tag || !err) return;
+
+    const val = input.value.trim();
+    if (!val) {
+      tag.classList.add('hidden');
+      err.classList.add('hidden');
+      return;
+    }
+    tag.classList.remove('hidden');
+    if (isValidChineseName(val)) {
+      tag.textContent = '✓ 正確';
+      tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 pointer-events-none';
+      err.classList.add('hidden');
+    } else {
+      tag.textContent = '請填全中文';
+      tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 pointer-events-none';
+    }
+  }
+
+  function setupRealtimeNameCheck() {
+    const input = document.getElementById('reporterName');
+    const dropdown = document.getElementById('staffNameDropdown');
+    const listEl = document.getElementById('staffNameDropdownList');
     if (!input) return;
 
-    input.addEventListener('input', () => {
-      const val = input.value.trim();
-      if (!val) { tag.classList.add('hidden'); err.classList.add('hidden'); return; }
-      tag.classList.remove('hidden');
-      if (isValidChineseName(val)) {
-        tag.textContent = '✓ 正確';
-        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
-        err.classList.add('hidden');
-      } else {
-        tag.textContent = '請填全中文';
-        tag.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200';
+    let isComposing = false;
+
+    const handleNameChange = (allowAutoFill) => {
+      updateNameValidationBadge();
+      renderStaffAutocomplete(input.value, allowAutoFill);
+    };
+
+    input.addEventListener('compositionstart', () => { isComposing = true; });
+    input.addEventListener('compositionend', () => {
+      isComposing = false;
+      handleNameChange(true);
+    });
+    input.addEventListener('input', (e) => {
+      if (!isComposing) {
+        // 按 Backspace 刪除字元時不強制自動補全，避免刪不掉
+        const isDeleting = e && e.inputType && e.inputType.startsWith('delete');
+        handleNameChange(!isDeleting);
+      }
+    });
+
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) renderStaffAutocomplete(input.value, false);
+    });
+
+    if (listEl) {
+      listEl.addEventListener('click', (e) => {
+        const li = e.target.closest('li[data-staff-name]');
+        if (!li) return;
+        input.value = li.getAttribute('data-staff-name') || '';
+        hideStaffDropdown();
+        updateNameValidationBadge();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#reporterAutocompleteWrap')) {
+        hideStaffDropdown();
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dropdown && !dropdown.classList.contains('hidden')) {
+        e.stopPropagation();
+        hideStaffDropdown();
+      } else if (e.key === 'Enter' && dropdown && !dropdown.classList.contains('hidden')) {
+        const firstItem = dropdown.querySelector('li[data-staff-name]');
+        if (firstItem) {
+          e.preventDefault();
+          input.value = firstItem.getAttribute('data-staff-name') || '';
+          hideStaffDropdown();
+          updateNameValidationBadge();
+        }
       }
     });
   }
@@ -1312,16 +1491,12 @@ async function openMediaPreview(id) {
 
   const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 單張相片嚴格上限 2MB
 
-  // 將任何 iOS (HEIC/HEIF) 或 Android 相片統一轉換並壓縮為標準 JPG
-  // 將相片轉換並壓縮為標準 JPG；若瀏覽器與 heic2any 均無法解碼新版 10-bit HEIC，則回傳原檔交由雲端處理
-  // 將相片轉換並動態循環壓縮至 2MB 以內之標準 JPG
   async function convertAnyImageToJpgDataUrl(file, initialMaxDim = 1280, initialQuality = 0.80) {
     const lowerName = String(file.name || '').toLowerCase();
     const isHeic = file.type === 'image/heic' || file.type === 'image/heif' || lowerName.endsWith('.heic') || lowerName.endsWith('.heif');
     const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
-    const targetMaxBytes = Math.floor(MAX_PHOTO_BYTES * 0.92); // 預留 Base64 編碼空間，確保實際檔案 < 1.85MB
+    const targetMaxBytes = Math.floor(MAX_PHOTO_BYTES * 0.92);
 
-    // 循環縮放與調整畫質，直到檔案小於 2MB
     const compressSourceToUnder2MB = (source, origW, origH) => {
       const steps = [
         { maxDim: initialMaxDim, quality: initialQuality },
@@ -1355,7 +1530,6 @@ async function openMediaPreview(id) {
       return lastDataUrl;
     };
 
-    // 1. 優先嘗試瀏覽器原生 createImageBitmap（支援 Safari 原生解碼 HEIC）
     if (typeof createImageBitmap === 'function') {
       try {
         const bitmap = await createImageBitmap(file);
@@ -1365,7 +1539,6 @@ async function openMediaPreview(id) {
       } catch (e) {}
     }
 
-    // 2. 若為 HEIC，嘗試透過 heic2any 轉為 JPEG Blob
     let targetBlob = file;
     if (isHeic && typeof window.heic2any === 'function') {
       try {
@@ -1374,7 +1547,6 @@ async function openMediaPreview(id) {
       } catch (e) {}
     }
 
-    // 3. 透過 <img> 載入並進行 < 2MB 動態壓縮
     const rawDataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => resolve(e.target.result);
@@ -1391,7 +1563,6 @@ async function openMediaPreview(id) {
       });
       return { dataUrl: jpgUrl, name: baseName + '.jpg', mimeType: 'image/jpeg', isRawHeic: false };
     } catch (err) {
-      // 4. 降級方案：若為瀏覽器無法解碼之原生 10-bit HEIC，標記交由 GAS 後端轉存壓縮 JPG
       if (isHeic) {
         const heicDataUrl = rawDataUrl.startsWith('data:image/heic') || rawDataUrl.startsWith('data:image/heif')
           ? rawDataUrl
@@ -1402,7 +1573,6 @@ async function openMediaPreview(id) {
     }
   }
 
-  // 將 iOS (.mov) 或 Android 影片統一轉換/封裝為標準 MP4 格式
   async function convertAnyVideoToMp4DataUrl(file) {
     const lowerName = String(file.name || '').toLowerCase();
     const isAlreadyMp4 = file.type === 'video/mp4' || lowerName.endsWith('.mp4');
@@ -1544,7 +1714,6 @@ async function openMediaPreview(id) {
     document.getElementById('mediaFileName').textContent = '已選取 ' + summaryParts.join('、');
     document.getElementById('mediaFileSize').textContent = '總大小：' + formatFileSize(totalBytes);
 
-    // 在 renderMediaGridPreview 中替換 thumbInner 的判斷：
     grid.innerHTML = uploadedMediaList.map((item, idx) => {
       let thumbInner = '';
       if (item.kind === 'image' && !item.isRawHeic) {
@@ -1619,7 +1788,6 @@ async function openMediaPreview(id) {
 
     showToast('正在轉換為標準 JPG / MP4 格式...', 'info');
 
-    // 在 handleSelectedMedia 中替換 for (const file of selectedImages) 迴圈：
     for (const file of selectedImages) {
       try {
         const resImg = await convertAnyImageToJpgDataUrl(file, 1280, 0.80);
@@ -1671,6 +1839,7 @@ async function openMediaPreview(id) {
   function resetFormFields() {
     document.getElementById('repairForm').reset();
     clearUploadedMedia();
+    hideStaffDropdown();
     renderLocationDropdown();
     document.getElementById('nameValidationTag').classList.add('hidden');
     document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
@@ -1678,6 +1847,7 @@ async function openMediaPreview(id) {
 
   document.getElementById('repairForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    hideStaffDropdown();
     const reporterName = document.getElementById('reporterName').value.trim();
     const repairTypeEl = document.querySelector('input[name="repairType"]:checked');
     const locationAreaEl = document.querySelector('input[name="locationArea"]:checked');
@@ -1859,5 +2029,6 @@ async function openMediaPreview(id) {
     }
   });
 </script>
+  
 </body>
 </html>
